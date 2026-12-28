@@ -50,6 +50,7 @@ jobs:
           $node = Split-Path (Get-Command node).Source
           $npm = (npm prefix -g).Trim()
           Rename-Item 'C:\Program Files\Git' 'Git-hidden'
+          Rename-Item 'C:\Program Files\PowerShell' 'PowerShell-hidden'
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$node;$npm"
           foreach ($name in 'git', 'sh', 'pwsh') {
             if (Get-Command $name -ErrorAction SilentlyContinue) { throw "$name is still here" }
@@ -59,4 +60,7 @@ jobs:
           Set-ExecutionPolicy Restricted -Scope CurrentUser -Force -ErrorAction SilentlyContinue
           Remove-Item Env:PSExecutionPolicyPreference -ErrorAction SilentlyContinue
           Get-ExecutionPolicy -List | Out-String
-          try { & $test -Root "$PWD" } finally { Rename-Item 'C:\Program Files\Git-hidden' 'Git' }
+          try { & $test -Root "$PWD" } finally {
+            Rename-Item 'C:\Program Files\Git-hidden' 'Git'
+            Rename-Item 'C:\Program Files\PowerShell-hidden' 'PowerShell'
+          }

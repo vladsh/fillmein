@@ -2,9 +2,10 @@
 # In a set-up project, prints the status page and how many cards are waiting.
 # Everywhere else, prints nothing. Plain sh: works with bash 3.2 and dash.
 #
-# hooks.json starts this with "exec sh ...; powershell.exe ...". On Mac, Linux and
-# Git Bash, exec never returns, so the second half doesn't run. Windows without
-# Git Bash uses PowerShell, which has no exec: it goes on to session-start.ps1.
+# The command in hooks.json is written to work in two shells, without an error in
+# either. On Mac, Linux and Git Bash, its first line does nothing, and exec runs
+# this script and never returns. Windows without Git Bash uses PowerShell, which
+# reads everything from <# to #> as a comment and goes on to session-start.ps1.
 # Change both scripts together.
 
 project=${CLAUDE_PROJECT_DIR:-$PWD}

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec sh \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.sh\"; powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.ps1\""
+            "command": "set x `# <#`\nexec sh \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.sh\"\n#>\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.ps1\""
           }
         ]
       }

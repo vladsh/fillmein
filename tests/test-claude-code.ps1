@@ -6,9 +6,9 @@ param([string]$Root = (Split-Path $PSScriptRoot))
 $ErrorActionPreference = 'Continue'
 # On Windows, npm's claude.ps1 can't start where script files are blocked.
 $claude = if ($env:OS -eq 'Windows_NT') { 'claude.cmd' } else { 'claude' }
-$failed = 0
+$result = @{ Failed = 0 }
 function Check([string]$what, [bool]$passed) {
-  if ($passed) { Write-Output "ok    $what" } else { Write-Output "FAIL  $what"; $script:failed++ }
+  if ($passed) { Write-Output "ok    $what" } else { Write-Output "FAIL  $what"; $result.Failed++ }
 }
 
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ('fillmein ' + [Guid]::NewGuid().ToString('N'))
@@ -33,6 +33,7 @@ $log.Split("`n") | Where-Object { $_ -match 'SessionStart' } | ForEach-Object { 
 Check 'the hook finished without an error' ($log -match 'Hooks: SessionStart:startup .*finished with status 0')
 Check 'the summary comes first' $log.Contains('SessionStart:startup (SessionStart) success:\nfillmein: notes for this project.')
 Check 'non-English text is intact' $log.Contains($cyrillic)
+Check 'nothing else is printed' (-not ($log -match 'stderr:|not recognized'))
 Check 'the waiting change is counted' $log.Contains('1 change is waiting to be checked')
 
 $log = Start-Claude "$tmp/not set up"
@@ -41,4 +42,4 @@ Check 'not set up: no error' ($log -match 'Hooks: SessionStart:startup .*finishe
 Check 'not set up: no output' (-not ($log -match 'SessionStart:startup \(SessionStart\) success:\\n\S'))
 
 Remove-Item -Recurse -Force $tmp
-if ($failed) { throw "$failed failed" }
+if ($result.Failed) { throw "$($result.Failed) failed" }
