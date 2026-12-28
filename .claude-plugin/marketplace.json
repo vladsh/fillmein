@@ -1,0 +1,12 @@
+{
+  "name": "afana-labs",
+  "description": "Plugins from Afana Labs",
+  "owner": { "name": "Afana Labs" },
+  "plugins": [
+    {
+      "name": "catchmeup",
+      "source": "./",
+      "description": "Come back to a project and see what changed, what to test yourself and what needs your decision."
+    }
+  ]
+}

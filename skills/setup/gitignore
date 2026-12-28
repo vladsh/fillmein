@@ -1,0 +1,32 @@
+# Passwords and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+secrets.yml
+secrets.yaml
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Downloaded packages and temporary files
+node_modules/
+.venv/
+__pycache__/
+*.log
+
+# Personal Claude settings
+.claude/settings.local.json
+CLAUDE.local.md

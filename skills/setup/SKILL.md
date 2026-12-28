@@ -1,0 +1,62 @@
+---
+description: Set up catch-up notes in this project (a status page, a list of changes to check, and ground rules for Claude) without overwriting anything.
+disable-model-invocation: true
+---
+
+# Set up catch-up
+
+Project folder: `${CLAUDE_PROJECT_DIR}`
+Templates: `${CLAUDE_SKILL_DIR}`
+
+The owner may be a beginner. Use short, plain English and explain any word they might not know.
+Never overwrite a file. Never change an existing `CLAUDE.md`, status page or `.gitignore` without a yes for that exact change.
+
+## 1. Look first, change nothing
+- If this is the home folder, or a folder holding several separate projects, ask which project and stop.
+- List the root, `docs/` and `.claude/`, including hidden files. Match names whatever their letter case: on a Mac, writing `STATUS.md` destroys an existing `status.md`.
+- Note what exists: code or an empty folder, `CLAUDE.md` (root or `.claude/`), `AGENTS.md`, rules files, a status page under any name, `docs/TO-CHECK.md`, `.gitignore`, README, and how to run and test the project.
+- Git: run `git rev-parse --show-toplevel` (is this a repository, or a folder inside a bigger one?), then `git status --porcelain` and `git remote -v`. Remember whether there was any unsaved or staged work before you started.
+
+If `.claude/rules/catchmeup.md` exists, the project is already set up. Say so, change nothing and stop. If the status page it names or `docs/TO-CHECK.md` is missing, say which and offer to add only that.
+
+## 2. Ask only what you can't find out (at most four, in one message)
+1. What is this, and who is it for?
+2. What will version one not do?
+3. How should Claude work here? **One session does everything** (default: simple, good for small projects), or **a planner with helpers** (the main session plans and checks, and Sonnet helpers do the bigger jobs: good for bigger projects and long runs).
+4. Use Git, which saves versions you can go back to, and may Claude save one after each finished step? (recommended: yes) If the folder is already in Git, including inside a bigger repository, ask only the second half.
+
+Skip any question the files already answer. Don't ask about publishing or spending: the ground rules always require a yes. Say so when you show the plan.
+
+## 3. Show the plan and wait for a yes
+List each file as new, changed (show the exact lines) or left alone, and say whether a first version will be saved and which files go in it. Also raise these if they apply:
+- An existing status page has no "Needs you" section: offer to add one.
+- Existing instructions clash with the new ground rules (for example "ask before every commit", or "log finished work in the status page"): quote them and ask which wins.
+- `docs/` is published as a website: the notes would be public. Ask before adding them there.
+
+Then stop and wait. Do not create or change anything until the owner says yes. A no to one item drops only that item.
+
+## 4. Add
+Fill every `{{...}}` in the templates with real facts. Write "Not known yet" where there are none; never invent a run or test command.
+
+1. `CLAUDE.md`: if there is none, create it from the `project-claude.md` template. If there is one, add only the lines the owner said yes to.
+2. Status page: if one exists, leave it where it is and use its path. Otherwise create `docs/STATUS.md`.
+3. `docs/TO-CHECK.md`: create from the template. If it exists, leave it.
+4. Git, if wanted: `git init` only if the folder is not already in a repository. Add `.gitignore` from the `gitignore` template; if one exists, add only the missing lines the owner said yes to.
+5. Last, `.claude/rules/catchmeup.md` from the `catchmeup.md` template. Set the status page path (relative to the project folder), `How work runs` to `one session` or `planner and helpers`, and Save Git versions to `yes` or `no`: `yes` only if the owner said so and Git works here. Claude Code may ask permission to write inside `.claude`; tell the owner it is safe to allow.
+
+If the owner's answer to a clash changes how a rule should work, write that into `.claude/rules/catchmeup.md`.
+
+## 5. First version (only if the owner allowed saving versions)
+- If an existing repository had unsaved or staged work before set up, commit nothing. Say why.
+- Commit only files that set up created or changed.
+- First check those files hold no passwords, keys or tokens and none is over 5 MB.
+- `git add` each by name (never `.` or `-A`), then commit.
+- If Git has no name or email set, tell the owner how to set them. Don't change Git settings yourself.
+- If set up ran `git init` in a folder that already had files, those are not saved yet, and later steps will leave them out. After the first commit, ask as a separate question whether to save them now as a starting point. List them (by folder if many). On a clear yes, run the same checks, leave out and name any that fail, add by name and commit them separately.
+
+## 6. Offer a backup, as a separate question
+Only if Git is used and there is no remote: offer a private copy on GitHub. Without a clear yes to this question, create nothing and push nothing.
+On yes, first check every file and past version that would be uploaded for secrets and huge files; if you find any, stop and say so. Then use `gh repo create <name> --private --source=. --remote=origin --push`. If `gh` is missing or not signed in, give the steps instead. Say which of their files the copy does not include.
+
+## 7. Finish
+Say in a few lines what was added. Tell them to start a new session so the ground rules load, then work as usual and type `/catchmeup:now` (or ask "what did I miss?") when they come back. If they chose a planner with helpers, add that they pick the main session's model themselves, and that a stronger one, such as Opus, suits the planner.

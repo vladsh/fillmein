@@ -1,0 +1,90 @@
+#!/bin/sh
+# In a set-up project, prints the status page and how many cards are waiting.
+# Everywhere else, prints nothing. Plain sh: works with bash 3.2 and dash.
+
+project=${CLAUDE_PROJECT_DIR:-$PWD}
+rules=$project/.claude/rules/catchmeup.md
+[ -f "$rules" ] || exit 0
+
+status_path() {
+  sed -n 's/^Status page:[[:space:]]*//p' "$rules" | head -n 1 |
+    tr -d '\r`' | sed 's/[[:space:]]*$//'
+}
+
+# A card is a "## " heading outside code fences and HTML comments.
+count_cards() {
+  LC_ALL=C awk '
+    NR == 1 { sub(/^\357\273\277/, "") }
+    { sub(/\r$/, "") }
+    comment { if (index($0, "-->")) comment = 0; next }
+    fence != "" {
+      line = $0; sub(/^ ? ? ?/, "", line); sub(/[ \t]+$/, "", line)
+      if (index(line, fence) == 1) {
+        gsub(substr(fence, 1, 1), "", line)
+        if (line == "") fence = ""
+      }
+      next
+    }
+    /^ ? ? ?(```|~~~)/ {
+      line = $0; sub(/^ +/, "", line)
+      mark = substr(line, 1, 1); i = 1
+      while (substr(line, i, 1) == mark) i++
+      fence = substr(line, 1, i - 1)
+      next
+    }
+    /^[ \t]*<!--/ { if (!index($0, "-->")) comment = 1; next }
+    /^## / { n++ }
+    END { print n + 0 }
+  ' "$1"
+}
+
+# Whole lines only, up to 6,000 characters. UTF-8 continuation bytes are not counted.
+first_part() {
+  LC_ALL=C awk '
+    {
+      sub(/\r$/, "")
+      line = $0
+      total += length($0) - gsub(/[\200-\277]/, "", line) + 1
+      if (total > 6000) exit
+      print
+    }
+  ' "$1"
+}
+
+status=$(status_path)
+# Only a file inside the project may be printed.
+case $status in
+  '' | /* | .. | ../* | */.. | */../*) status=docs/STATUS.md ;;
+esac
+
+echo "catchmeup: notes for this project."
+echo
+
+if [ -f "$project/$status" ]; then
+  size=$(LC_ALL=C tr -d '\r\200-\277' < "$project/$status" | wc -c)
+  echo "Status page ($status):"
+  echo
+  if [ "$((size))" -le 6000 ]; then
+    tr -d '\r' < "$project/$status"
+    echo
+  else
+    first_part "$project/$status"
+    echo
+    echo "[Only the first part is shown. Read $status for the rest.]"
+  fi
+else
+  echo "No status page found at $status."
+fi
+echo
+
+cards=0
+[ -f "$project/docs/TO-CHECK.md" ] && cards=$(count_cards "$project/docs/TO-CHECK.md")
+
+case $cards in
+  0) echo "No changes are waiting to be checked." ;;
+  1) echo "1 change is waiting to be checked (docs/TO-CHECK.md)." ;;
+  *) echo "$cards changes are waiting to be checked (docs/TO-CHECK.md)." ;;
+esac
+[ "$cards" = 0 ] ||
+  echo "Mention this to the owner in one sentence and offer a catch-up (/catchmeup:now). Then do what they asked."
+exit 0
