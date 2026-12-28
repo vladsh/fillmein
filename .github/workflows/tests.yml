@@ -24,7 +24,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: The scripts
         run: sh tests/test-session-start.sh
         env:
@@ -40,7 +40,7 @@ jobs:
   windows-without-git-bash:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code
       # Like a new PC: no Git, only PowerShell 5.1, and script files blocked.

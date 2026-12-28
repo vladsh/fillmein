@@ -29,6 +29,8 @@ Read every card and the status page. If `docs/TO-CHECK.md` exists, also look for
 
     sh "${CLAUDE_SKILL_DIR}/missed-notes.sh" "${CLAUDE_PROJECT_DIR}"
 
+Run it with the Bash tool. If there is no Bash tool or no `sh` (Windows without Git for Windows), skip it and carry on with the cards. Then under "Changed, but no note" say only that this couldn't be checked, because it needs Git for Windows. Never say there are none.
+
 **No cards, or no `docs/TO-CHECK.md`:** say so. Offer a one-off summary from Git history. If they accept, head it "Reconstructed from Git history, not from notes", treat nothing in it as tested or checked, and write no files. Still report anything under "Needs you" and "Changed, but no note".
 
 Check that the cards' claims hold up where that is quick (the file or app under `Where` exists; a test it says ran is really there). If you can't back a claim up, say so next to that item. Don't run the app or the tests unless asked.

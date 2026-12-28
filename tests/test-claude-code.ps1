@@ -3,6 +3,9 @@
 # Works with Windows PowerShell 5.1. Keep this file plain ASCII.
 param([string]$Root = (Split-Path $PSScriptRoot))
 
+$ErrorActionPreference = 'Continue'
+# On Windows, npm's claude.ps1 can't start where script files are blocked.
+$claude = if ($env:OS -eq 'Windows_NT') { 'claude.cmd' } else { 'claude' }
 $failed = 0
 function Check([string]$what, [bool]$passed) {
   if ($passed) { Write-Output "ok    $what" } else { Write-Output "FAIL  $what"; $script:failed++ }
@@ -18,7 +21,7 @@ $cyrillic = -join [char[]](0x0416, 0x0434, 0x0451, 0x043C)
 
 function Start-Claude([string]$project) {
   Push-Location $project
-  [void](claude --init-only --plugin-dir $Root --debug-file "$tmp/debug.log" 2>&1)
+  [void](& $claude --init-only --plugin-dir $Root --debug-file "$tmp/debug.log" 2>&1)
   Pop-Location
   $log = [IO.File]::ReadAllText("$tmp/debug.log")
   Remove-Item "$tmp/debug.log"
