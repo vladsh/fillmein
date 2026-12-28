@@ -1,12 +1,12 @@
 # Fill Me In
 
-A Claude Code plugin for people who leave Claude working and come back having forgotten what was built.
-
-Ask "what did I miss?" and it tells you what changed, what you should test yourself, and which decisions are waiting for you.
+Claude Code kept working while you were away. Fill Me In is a plugin that tells you what changed, what to test yourself, and what needs your decision.
 
 ## Example
 
 ```
+> what did I miss?
+
 What changed
 - Search now finds dates the way you type them.
 - The export button works on the reports page.
@@ -19,9 +19,13 @@ Needs you
 - Should exports include archived items?
 
 Answer by number, for example "1 works, 2 is wrong because...".
+
+> 1 works, 2 is wrong because the file is empty
 ```
 
 You answer in plain words. If something works, its note moves to your history. If it's wrong, Claude puts the fix at the top of the to-do list and keeps the note until you've checked it again.
+
+Git shows what changed in the code. Fill Me In also tracks what you've checked, what nobody has tested, and which decisions are waiting for you.
 
 ## Install
 
@@ -30,7 +34,11 @@ In Claude Code:
     /plugin marketplace add vladsh/fillmein
     /plugin install fillmein@afana-labs
 
-Start a new session and type `/fillmein:setup` in your project. It shows you what it will add and waits for your yes.
+Then start a new session.
+
+**Try it now:** type `/fillmein:now` in any project that uses Git. It offers a summary from your Git history and adds no files.
+
+**Set it up:** for notes on what to test, type `/fillmein:setup` in your project. It shows you what it will add and waits for your yes.
 
 ## Use
 
@@ -42,13 +50,21 @@ After a plugin update, run `/fillmein:setup` again to see if there are new rules
 
 ## What it adds to your project
 
-- `.claude/rules/fillmein.md`: the rules that make Claude write the notes
+- `.claude/rules/fillmein.md`: the rules Claude follows in this project (see below)
 - `docs/TO-CHECK.md`: changes you haven't checked yet
 - `docs/STATUS.md`: where the project stands (if you already have a status page, it uses that)
 - `docs/STATUS-HISTORY.md`: what you have checked, created when it's first needed
 - `CLAUDE.md` and `.gitignore`: created if missing. If you already have them, they only change with your yes.
 
-These are ordinary text files, and the plugin doesn't send them anywhere.
+These are ordinary text files. The plugin doesn't upload them without your yes. If you commit them and push to a public repository, they'll be public too.
+
+The rules tell Claude to:
+
+- write a note after each finished step
+- save a Git commit after each finished step, only if you allow it during setup
+- get your yes before it publishes, uploads, pushes or spends money
+- add one basic test once there is something to run
+- hand bigger jobs to Sonnet helpers, only if you choose that during setup
 
 ## Limits
 
