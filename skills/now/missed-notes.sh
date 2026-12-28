@@ -15,7 +15,7 @@ status=$(sed -n 's/^Status page:[[:space:]]*//p' "$rules" 2>/dev/null | head -n 
   tr -d '\r`' | sed 's/^\.\///; s/[[:space:]]*$//')
 # Git refuses to look at a path outside the project.
 case $status in
-  '' | /* | .. | ../* | */.. | */../*) status=docs/STATUS.md ;;
+  '' | /* | *\\* | [A-Za-z]:* | .. | ../* | */.. | */../*) status=docs/STATUS.md ;;
 esac
 
 # At most 20 lines, then how many were left out.

@@ -1,0 +1,2 @@
+# Windows line endings stop shell scripts from running.
+*.sh text eol=lf

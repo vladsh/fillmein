@@ -1,6 +1,11 @@
 #!/bin/sh
 # In a set-up project, prints the status page and how many cards are waiting.
 # Everywhere else, prints nothing. Plain sh: works with bash 3.2 and dash.
+#
+# hooks.json starts this with "exec sh ...; powershell.exe ...". On Mac, Linux and
+# Git Bash, exec never returns, so the second half doesn't run. Windows without
+# Git Bash uses PowerShell, which has no exec: it goes on to session-start.ps1.
+# Change both scripts together.
 
 project=${CLAUDE_PROJECT_DIR:-$PWD}
 rules=$project/.claude/rules/fillmein.md
@@ -62,7 +67,7 @@ first_part() {
 status=$(status_path)
 # Only a file inside the project may be printed.
 case $status in
-  '' | /* | .. | ../* | */.. | */../*) status=docs/STATUS.md ;;
+  '' | /* | *\\* | [A-Za-z]:* | .. | ../* | */.. | */../*) status=docs/STATUS.md ;;
 esac
 
 echo "fillmein: notes for this project."

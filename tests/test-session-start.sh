@@ -1,11 +1,13 @@
 #!/bin/sh
-# Tests for scripts/session-start.sh. Runs the hook under each shell found.
+# Tests for scripts/session-start.sh and .ps1. Runs the hook under each shell found
+# and checks that every one prints the same text. To insist on some of them:
+# REQUIRE="pwsh powershell.exe" sh tests/test-session-start.sh
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-hook=$root/scripts/session-start.sh
+hook=$root/scripts/session-start
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/fillmein-test.XXXXXX") || exit 1
 trap 'rm -rf "$tmp"' EXIT
-current=$(sed -n 's/^Rules version: //p' "$root/skills/setup/fillmein.md")
+current=$(sed -n 's/^Rules version: //p' "$root/skills/setup/fillmein.md" | tr -d '\r')
 passed=0
 failed=0
 
@@ -24,13 +26,30 @@ new_project() {
   printf '# To check\n' > "$dir/docs/TO-CHECK.md"
 }
 run() {
-  out=$(CLAUDE_PROJECT_DIR="$dir" "$shell" "$hook" 2>&1 < /dev/null)
+  case $shell in
+    pwsh | powershell.exe)
+      out=$(CLAUDE_PROJECT_DIR="$dir" "$shell" -NoProfile -ExecutionPolicy Bypass -File "$hook.ps1" 2>&1 < /dev/null) ;;
+    *) out=$(CLAUDE_PROJECT_DIR="$dir" "$shell" "$hook.sh" 2>&1 < /dev/null) ;;
+  esac
   code=$?
   [ "$code" = 0 ] && ok || bad "exit code $code"
+  # The first shell's output is what the others must match.
+  runs=$((runs + 1))
+  if [ "$shell" = /bin/sh ]; then
+    printf '%s' "$out" > "$tmp/run-$runs"
+  else
+    [ "$out" = "$(cat "$tmp/run-$runs")" ] && ok || bad "run $runs: not the same text as /bin/sh"
+  fi
 }
 
-for shell in /bin/sh /bin/bash /bin/dash; do
-  [ -x "$shell" ] || continue
+for shell in $REQUIRE; do
+  command -v "$shell" > /dev/null || bad "not found"
+done
+
+for shell in /bin/sh /bin/bash /bin/dash pwsh powershell.exe; do
+  command -v "$shell" > /dev/null || continue
+  echo "Testing with $shell"
+  runs=0
 
   new_project
   rm "$dir/.claude/rules/fillmein.md"
@@ -96,11 +115,17 @@ CARDS
 
   new_project
   echo "TOPSECRET" > "$tmp/outside.txt"
-  for bad_path in "../outside.txt" "$tmp/outside.txt"; do
+  for bad_path in "../outside.txt" "$tmp/outside.txt" '..\outside.txt' 'docs\..\..\outside.txt' "$(cygpath -m "$tmp" 2> /dev/null)/outside.txt"; do
     printf 'Status page: %s\n' "$bad_path" > "$dir/.claude/rules/fillmein.md"
     run
     hasnt "path outside project" "TOPSECRET"
   done
+
+  # The same text from every shell, including emoji, a byte order mark and no last line end.
+  new_project
+  printf '\357\273\277# \320\226\320\266\n\n\360\237\230\200 caf\303\251  \n\nno line end' > "$dir/docs/STATUS.md"
+  run
+  has "non-English text" "$(printf '\360\237\230\200 caf\303\251')"
 
   # Rules version: a notice only when the project is behind the plugin.
   new_project
@@ -147,7 +172,7 @@ CARDS
 done
 
 # The template's version must have an entry at the top of the change list.
-newest=$(sed -n 's/^## //p' "$root/skills/setup/rules-changes.md" | head -n 1)
+newest=$(sed -n 's/^## //p' "$root/skills/setup/rules-changes.md" | head -n 1 | tr -d '\r')
 shell=files
 [ -n "$current" ] && [ "$newest" = "$current" ] && ok || bad "template is version '$current', change list is at '$newest'"
 

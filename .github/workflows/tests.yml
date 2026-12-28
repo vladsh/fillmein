@@ -1,0 +1,62 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            require: pwsh
+          - os: macos-latest
+            require: pwsh
+          - os: windows-latest
+            require: pwsh powershell.exe
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: The scripts
+        run: sh tests/test-session-start.sh
+        env:
+          REQUIRE: ${{ matrix.require }}
+      - name: Changes with no note
+        run: sh tests/test-missed-notes.sh
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: In Claude Code
+        shell: pwsh
+        run: ./tests/test-claude-code.ps1
+
+  windows-without-git-bash:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      # Like a new PC: no Git, only PowerShell 5.1, and script files blocked.
+      - name: In Claude Code, without Git Bash
+        shell: powershell
+        run: |
+          $node = Split-Path (Get-Command node).Source
+          $npm = (npm prefix -g).Trim()
+          Rename-Item 'C:\Program Files\Git' 'Git-hidden'
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$node;$npm"
+          foreach ($name in 'git', 'sh', 'pwsh') {
+            if (Get-Command $name -ErrorAction SilentlyContinue) { throw "$name is still here" }
+          }
+          $test = [scriptblock]::Create([IO.File]::ReadAllText("$PWD\tests\test-claude-code.ps1"))
+          Set-ExecutionPolicy Restricted -Scope LocalMachine -Force -ErrorAction SilentlyContinue
+          Set-ExecutionPolicy Restricted -Scope CurrentUser -Force -ErrorAction SilentlyContinue
+          Remove-Item Env:PSExecutionPolicyPreference -ErrorAction SilentlyContinue
+          Get-ExecutionPolicy -List | Out-String
+          try { & $test -Root "$PWD" } finally { Rename-Item 'C:\Program Files\Git-hidden' 'Git' }

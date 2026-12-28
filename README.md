@@ -70,7 +70,7 @@ The rules tell Claude to:
 
 - Works with Claude Code only for now.
 - It relies on the notes Claude writes. If your project uses Git, it also lists changes that have no note. Without Git, it can't tell when a note is missing.
-- Made for Mac and Linux. Windows is untested.
+- Made for Mac and Linux. On Windows it needs [Git for Windows](https://gitforwindows.org), and is untested.
 - Claude Code may still stop to ask your permission for some steps.
 
 ## Remove
