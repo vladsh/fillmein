@@ -2,6 +2,6 @@
   "name": "fillmein",
   "version": "0.2.0",
   "description": "Come back to a project and see what changed, what to test yourself and what needs your decision.",
-  "author": { "name": "Afana Labs" },
+  "author": { "name": "vladsh" },
   "license": "MIT"
 }
