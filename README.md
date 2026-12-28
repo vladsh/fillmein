@@ -36,7 +36,7 @@ In Claude Code:
 
 Then start a new session.
 
-**Try it now:** type `/fillmein:now` in any project that uses Git. It offers a summary from your Git history and adds no files.
+**Try it now:** type `/fillmein:now` in any project that uses Git. It shows a summary from your Git history and adds no files.
 
 **Set it up:** for notes on what to test, type `/fillmein:setup` in your project. It shows you what it will add and waits for your yes.
 

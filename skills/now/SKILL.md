@@ -11,12 +11,25 @@ Files, in the project folder:
 
 Use short, plain English. If the owner is answering a list you showed, go to "Their answers".
 
+## Is the project set up?
+First look for `.claude/rules/fillmein.md` and `docs/TO-CHECK.md`, with your file tools, not a shell command. If either exists, go to "Show the catch-up".
+
+If neither exists, the project is not set up. Give a summary from Git straight away, without asking first. Don't run `missed-notes.sh`, don't write any files, and don't mention cards, notes files or anything else that is missing. Use only simple Git commands that read, one per call, with no pipes, `;` or `&&`: `git log --stat -n 15`, `git status --short`, and `git show --stat <version>` if a title isn't clear. Then answer in this shape:
+
+    **From your Git history** (this project has no notes yet, so I can't tell what's been tested)
+
+    - <5 to 8 lines at most: what changed, newest first, grouped by area, in plain words>
+
+    To get a list of what to test next time, type `/fillmein:setup`.
+
+If there are unsaved files, add one line saying what they belong to, and that they may be the owner's own work or still in progress. Never say something was tested or checked. If the folder is not in Git, or nothing has been saved yet, say so in one line, then give the setup line. Stop here.
+
 ## Show the catch-up
 Read every card and the status page. If `docs/TO-CHECK.md` exists, also look for changes with no note. This only reads:
 
     sh "${CLAUDE_SKILL_DIR}/missed-notes.sh" "${CLAUDE_PROJECT_DIR}"
 
-**No cards, or no `docs/TO-CHECK.md`:** say so. If the project is not set up, say they can type `/fillmein:setup`. Offer a one-off summary from Git history. If they accept, head it "Reconstructed from Git history, not from notes", treat nothing in it as tested or checked, and write no files. Still report anything under "Needs you" and "Changed, but no note".
+**No cards, or no `docs/TO-CHECK.md`:** say so. Offer a one-off summary from Git history. If they accept, head it "Reconstructed from Git history, not from notes", treat nothing in it as tested or checked, and write no files. Still report anything under "Needs you" and "Changed, but no note".
 
 Check that the cards' claims hold up where that is quick (the file or app under `Where` exists; a test it says ran is really there). If you can't back a claim up, say so next to that item. Don't run the app or the tests unless asked.
 
