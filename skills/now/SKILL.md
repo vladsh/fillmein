@@ -35,26 +35,49 @@ Run it with the Bash tool. If there is no Bash tool or no `sh` (Windows without 
 
 Check that the cards' claims hold up where that is quick (the file or app under `Where` exists; a test it says ran is really there). If you can't back a claim up, say so next to that item. Don't run the app or the tests unless asked.
 
-Fit one screen, in this order:
+Fit one screen. Use this layout, with its headings and bold text. The `>` lines make each test look like a card. No emoji or tables.
 
-**What changed**: about 5 to 8 lines, grouped by area. Include work with nothing to test, briefly.
+    ## Fill me in: <project name, from the title of `CLAUDE.md` if there is one>
+    **<n> to test · <n> needs you · <n> broken**
 
-**Please test**: at most 5, numbered. One number per card. Order them:
-1. anything that could lose or damage data, money or private information
-2. what no automatic test or check has covered
-3. how things look
+    ### What changed
+    - **<area>:** <what is different now>
 
-For each, give the card's heading, then the main check in at most two short sentences: what to do and what should happen. Say where once, above the list, if it is the same for all. If more are waiting, say how many.
+    ### Please test
+    <where, once, if it is the same for all>
 
-Leave out what the owner has already confirmed.
+    > **1. <the card's heading>** · *<reason>*
+    > - **Do:** <what to do>
+    > - **See:** <what should happen>
 
-**Can wait**: cards that are not in a copy yet, are about to change (see Now and Next), or were reported wrong and are not fixed. One line each, with the reason. These are never tests.
+    ### Needs you
+    - **<the decision, in a few words>** <what the choices are>
 
-**Changed, but no note**: what the check above found, one line each, in plain words, without numbers. Read the change itself (`git show --stat <version>`) if its title isn't clear. Leave out anything a card or `docs/STATUS-HISTORY.md` already covers. Group unsaved files by what they belong to, and say they may be the owner's own work or still in progress. If nothing is left, leave this part out. If saved versions can't be checked, say so in one line. Otherwise offer to write the missing notes.
+    ### Can wait
+    - **<the card's heading>:** <why>
 
-**Needs you**: decisions and anything else waiting on the owner, one line each, or "Nothing". Existing status pages may use other headings, such as "Waiting on the owner", "Blocked" or "Open questions", or leave a question inside another section. Look for those too.
+    ### Changed, but no note
+    - **<what it belongs to>:** <what changed>
 
-End with: `Answer by number, for example "1 and 2 work, 3 is wrong because...".`
+    **Answer by number**, for example "<an example that fits the numbers shown, such as 1 works, 2 is wrong because...>"
+
+Leave a blank line between cards, so each has its own line down the side. Leave out a section with nothing in it, except "Needs you", which then says "Nothing". Leave out the last line if there are no tests.
+
+**The line at the top:** `to test` counts every card that could be tested now, also those not shown. `needs you` counts the lines under that heading. `broken` counts cards the owner reported wrong that are not fixed. Leave out a part that is 0. If all are 0, write "Nothing needs you right now".
+
+**What changed:** about 5 to 8 lines, grouped by area. Include work with nothing to test, briefly.
+
+**Please test:** at most 5, numbered. One number per card. Keep `Do` and `See` to one short sentence each, for the main check only. If more are waiting, say how many. Leave out what the owner has already confirmed. Order them by reason, and show the first reason that is true:
+1. *could lose data*, *moves real money* or *could expose private information*. Sums about money, as in a calculator, don't count
+2. *nobody has tested this*: no automatic test or check has covered it
+3. *check how it looks*
+4. *passed an automatic test*: only if the card says so and that test is really there
+
+**Needs you:** decisions and anything else waiting on the owner, one line each. Existing status pages may use other headings, such as "Waiting on the owner", "Blocked" or "Open questions", or leave a question inside another section. Look for those too.
+
+**Can wait:** cards that are not in a copy yet, are about to change (see Now and Next), or were reported wrong and are not fixed. One line each. These are never tests.
+
+**Changed, but no note:** what the check above found, one line each, in plain words, without numbers. Read the change itself (`git show --stat <version>`) if its title isn't clear. Leave out anything a card or `docs/STATUS-HISTORY.md` already covers. Group unsaved files by what they belong to, and say they may be the owner's own work or still in progress. If saved versions can't be checked, say so in one line. Otherwise offer to write the missing notes.
 
 ## Their answers
 Numbers mean the list as you last showed it. If that list is not in this conversation, or an answer is unclear, ask which items they mean. Change only the cards they spoke about. Never mark a card checked unless the owner said so. "All good" covers only the numbered tests shown, not the rest.

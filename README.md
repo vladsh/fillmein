@@ -4,24 +4,30 @@ Claude Code kept working while you were away. Fill Me In is a plugin that tells 
 
 ## Example
 
-```
-> what did I miss?
+You ask "what did I miss?" and get:
 
-What changed
-- Search now finds dates the way you type them.
-- The export button works on the reports page.
+> ### Fill me in: Bookkeeper
+> **2 to test · 1 needs you**
+>
+> #### What changed
+> - **Search:** finds dates the way you type them.
+> - **Reports:** the export button works.
+>
+> #### Please test
+> > **1. Export a report** · *nobody has tested this*
+> > - **Do:** click Export on the reports page
+> > - **See:** a file opens with this month's numbers
+>
+> > **2. Search by date** · *passed an automatic test*
+> > - **Do:** search for "Nov 4"
+> > - **See:** only matching rows remain
+>
+> #### Needs you
+> - **Archived items:** should exports include them?
+>
+> **Answer by number**, for example "1 works, 2 is wrong because..."
 
-Please test
-1. Search for "Nov 4". Only matching rows should remain.
-2. Export a report. The file should open with this month's numbers.
-
-Needs you
-- Should exports include archived items?
-
-Answer by number, for example "1 works, 2 is wrong because...".
-
-> 1 works, 2 is wrong because the file is empty
-```
+You reply: "2 works, 1 is wrong because the file is empty".
 
 You answer in plain words. If something works, its note moves to your history. If it's wrong, Claude puts the fix at the top of the to-do list and keeps the note until you've checked it again.
 

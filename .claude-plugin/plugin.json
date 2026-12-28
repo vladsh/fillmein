@@ -1,6 +1,6 @@
 {
   "name": "fillmein",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Come back to a project and see what changed, what to test yourself and what needs your decision.",
   "author": { "name": "vladsh" },
   "license": "MIT"
