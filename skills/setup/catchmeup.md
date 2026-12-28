@@ -3,6 +3,7 @@
 Status page: {{STATUS_PAGE}}
 Save Git versions: {{SAVE_VERSIONS}}
 How work runs: {{WORK_STYLE}}
+Rules version: 1
 
 The owner is not watching every step. These notes are how they find out what happened.
 

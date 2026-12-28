@@ -5,6 +5,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 hook=$root/scripts/session-start.sh
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/catchmeup-test.XXXXXX") || exit 1
 trap 'rm -rf "$tmp"' EXIT
+current=$(sed -n 's/^Rules version: //p' "$root/skills/setup/catchmeup.md")
 passed=0
 failed=0
 
@@ -18,7 +19,7 @@ new_project() {
   dir="$tmp/my test project"
   rm -rf "$dir"
   mkdir -p "$dir/.claude/rules" "$dir/docs"
-  printf '# Rules\n\nStatus page: docs/STATUS.md\n' > "$dir/.claude/rules/catchmeup.md"
+  printf '# Rules\n\nStatus page: docs/STATUS.md\nRules version: %s\n' "$current" > "$dir/.claude/rules/catchmeup.md"
   printf '# Status\n\n## Now\nBuilding the thing.\n' > "$dir/docs/STATUS.md"
   printf '# To check\n' > "$dir/docs/TO-CHECK.md"
 }
@@ -101,6 +102,22 @@ CARDS
     hasnt "path outside project" "TOPSECRET"
   done
 
+  # Rules version: a notice only when the project is behind the plugin.
+  new_project
+  run
+  hasnt "same rules version" "/catchmeup:setup"
+  for old in '' 'Rules version: 0' 'Rules version: abc' 'Rules version:'; do
+    printf 'Status page: docs/STATUS.md\n%s\n' "$old" > "$dir/.claude/rules/catchmeup.md"
+    run
+    has "old rules '$old'" "/catchmeup:setup"
+  done
+  printf 'Status page: docs/STATUS.md\r\nRules version: %s\r\n' "$current" > "$dir/.claude/rules/catchmeup.md"
+  run
+  hasnt "same version, windows line endings" "/catchmeup:setup"
+  printf 'Status page: docs/STATUS.md\nRules version: 9999\n' > "$dir/.claude/rules/catchmeup.md"
+  run
+  hasnt "newer rules version" "/catchmeup:setup"
+
   # Long page: cut at a whole line, pointer to the file, under 10,000 characters.
   new_project
   awk 'BEGIN { for (i = 1; i <= 300; i++) printf "line %d of a long status page, padded out\n", i }' > "$dir/docs/STATUS.md"
@@ -128,6 +145,11 @@ CARDS
   chars=$(printf '%s' "$out" | LC_ALL=C tr -d '\200-\277' | wc -c)
   [ "$((chars))" -lt 10000 ] && [ "$((chars))" -gt 5000 ] && ok || bad "non-English over limit: $chars characters"
 done
+
+# The template's version must have an entry at the top of the change list.
+newest=$(sed -n 's/^## //p' "$root/skills/setup/rules-changes.md" | head -n 1)
+shell=files
+[ -n "$current" ] && [ "$newest" = "$current" ] && ok || bad "template is version '$current', change list is at '$newest'"
 
 echo "$passed passed, $failed failed"
 [ "$failed" = 0 ]

@@ -17,7 +17,7 @@ Never overwrite a file. Never change an existing `CLAUDE.md`, status page or `.g
 - Note what exists: code or an empty folder, `CLAUDE.md` (root or `.claude/`), `AGENTS.md`, rules files, a status page under any name, `docs/TO-CHECK.md`, `.gitignore`, README, and how to run and test the project.
 - Git: run `git rev-parse --show-toplevel` (is this a repository, or a folder inside a bigger one?), then `git status --porcelain` and `git remote -v`. Remember whether there was any unsaved or staged work before you started.
 
-If `.claude/rules/catchmeup.md` exists, the project is already set up. Say so, change nothing and stop. If the status page it names or `docs/TO-CHECK.md` is missing, say which and offer to add only that.
+If `.claude/rules/catchmeup.md` exists, the project is already set up. Skip steps 2 to 7 and go to "Already set up".
 
 ## 2. Ask only what you can't find out (at most four, in one message)
 1. What is this, and who is it for?
@@ -52,7 +52,7 @@ If the owner's answer to a clash changes how a rule should work, write that into
 - First check those files hold no passwords, keys or tokens and none is over 5 MB.
 - `git add` each by name (never `.` or `-A`), then commit.
 - If Git has no name or email set, tell the owner how to set them. Don't change Git settings yourself.
-- If set up ran `git init` in a folder that already had files, those are not saved yet, and later steps will leave them out. After the first commit, ask as a separate question whether to save them now as a starting point. List them (by folder if many). On a clear yes, run the same checks, leave out and name any that fail, add by name and commit them separately.
+- If set up ran `git init` in a folder that already had files, those are not saved yet, and later steps will leave them out. After the first commit, ask as a separate question whether to save them now as a starting point, with the message `Starting point: files from before catch-up notes`. List them (by folder if many). On a clear yes, run the same checks, leave out and name any that fail, add by name and commit them separately.
 
 ## 6. Offer a backup, as a separate question
 Only if Git is used and there is no remote: offer a private copy on GitHub. Without a clear yes to this question, create nothing and push nothing.
@@ -60,3 +60,14 @@ On yes, first check every file and past version that would be uploaded for secre
 
 ## 7. Finish
 Say in a few lines what was added. Tell them to start a new session so the ground rules load, then work as usual and type `/catchmeup:now` (or ask "what did I miss?") when they come back. If they chose a planner with helpers, add that they pick the main session's model themselves, and that a stronger one, such as Opus, suits the planner.
+
+## Already set up
+1. If the status page the rules name or `docs/TO-CHECK.md` is missing, say which and offer to add only that.
+2. Compare the `Rules version:` line in the project's rules with the one in the `catchmeup.md` template. No such line means version 0. If the project's is the same or newer, say the rules are up to date, change nothing more and stop.
+3. Read `rules-changes.md` in the templates folder. Take every entry newer than the project's version, oldest first. Work out each edit, but don't make it yet.
+4. Show the owner what is new in plain words, then the exact lines that would change. If the text an entry replaces isn't there word for word, the owner's copy was changed: show both and ask which to keep. If a new rule clashes with one of their own, quote both and ask.
+5. Wait for a yes. A no to one item drops only that item.
+6. Edit only those lines. Never rebuild the file from the template. The settings at the top and anything added for this project stay as they are.
+7. Set `Rules version:` to the template's number, also if they said no to some items, so they aren't asked again. If they said no to everything, ask before changing even that line.
+8. If `Save Git versions` is yes, and the rules file was already saved in Git with no unsaved changes before you started, commit only that file. Otherwise say it is not saved yet.
+9. Say what changed, and that new sessions will use it.

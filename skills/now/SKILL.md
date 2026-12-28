@@ -12,9 +12,11 @@ Files, in the project folder:
 Use short, plain English. If the owner is answering a list you showed, go to "Their answers".
 
 ## Show the catch-up
-Read every card and the status page.
+Read every card and the status page. If `docs/TO-CHECK.md` exists, also look for changes with no note. This only reads:
 
-**No cards, or no `docs/TO-CHECK.md`:** say so. If the project is not set up, say they can type `/catchmeup:setup`. Offer a one-off summary from Git history. If they accept, head it "Reconstructed from Git history, not from notes", treat nothing in it as tested or checked, and write no files. Still report anything under "Needs you".
+    sh "${CLAUDE_SKILL_DIR}/missed-notes.sh" "${CLAUDE_PROJECT_DIR}"
+
+**No cards, or no `docs/TO-CHECK.md`:** say so. If the project is not set up, say they can type `/catchmeup:setup`. Offer a one-off summary from Git history. If they accept, head it "Reconstructed from Git history, not from notes", treat nothing in it as tested or checked, and write no files. Still report anything under "Needs you" and "Changed, but no note".
 
 Check that the cards' claims hold up where that is quick (the file or app under `Where` exists; a test it says ran is really there). If you can't back a claim up, say so next to that item. Don't run the app or the tests unless asked.
 
@@ -33,6 +35,8 @@ Leave out what the owner has already confirmed.
 
 **Can wait**: cards that are not in a copy yet, are about to change (see Now and Next), or were reported wrong and are not fixed. One line each, with the reason. These are never tests.
 
+**Changed, but no note**: what the check above found, one line each, in plain words, without numbers. Read the change itself (`git show --stat <version>`) if its title isn't clear. Leave out anything a card or `docs/STATUS-HISTORY.md` already covers. Group unsaved files by what they belong to, and say they may be the owner's own work or still in progress. If nothing is left, leave this part out. If saved versions can't be checked, say so in one line. Otherwise offer to write the missing notes.
+
 **Needs you**: decisions and anything else waiting on the owner, one line each, or "Nothing". Existing status pages may use other headings, such as "Waiting on the owner", "Blocked" or "Open questions", or leave a question inside another section. Look for those too.
 
 End with: `Answer by number, for example "1 and 2 work, 3 is wrong because...".`
@@ -46,6 +50,8 @@ Numbers mean the list as you last showed it. If that list is not in this convers
 | It is wrong | Keep the card and add `Owner: <their words> (<date>)`. Put the fix first under Next on the status page, with their words. When a fix is done, update this card and drop that line. |
 | "Seen, nothing to add" | Move to history, as above but with `Seen by owner: <date>`, only the cards that say `Nothing to test`. |
 | Answers a decision | Move it from "Needs you" to "Decisions", with their reason. |
+| Yes to writing missing notes | Add a card for each to `docs/TO-CHECK.md`, in the format in `.claude/rules/catchmeup.md`, from what the change itself shows. Under `Not tested` write "Unknown, this note was written later". For a saved version add `Version: <its code>`, exactly as the check printed it, so it isn't listed again. |
+| A change with no note is fine | Add it to the top of `docs/STATUS-HISTORY.md` (create it as above if missing) as a short card with its `Version:` line and `Seen by owner: <date>`. |
 | Nothing about a card | Leave it. |
 
 Take the date from the `date` command. Then say in a line or two what moved and how many tests are left.

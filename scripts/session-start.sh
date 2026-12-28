@@ -11,6 +11,14 @@ status_path() {
     tr -d '\r`' | sed 's/[[:space:]]*$//'
 }
 
+# The number on the "Rules version:" line, or 0 if there is none.
+rules_version() {
+  version=$(sed -n 's/^Rules version:[[:space:]]*//p' "$1" 2>/dev/null | head -n 1 |
+    tr -d '\r' | sed 's/[[:space:]]*$//')
+  case $version in '' | *[!0-9]* | ??????*) version=0 ;; esac
+  echo "$version"
+}
+
 # A card is a "## " heading outside code fences and HTML comments.
 count_cards() {
   LC_ALL=C awk '
@@ -87,4 +95,10 @@ case $cards in
 esac
 [ "$cards" = 0 ] ||
   echo "Mention this to the owner in one sentence and offer a catch-up (/catchmeup:now). Then do what they asked."
+
+# The project has its own copy of the rules, which can fall behind the plugin's.
+if [ "$(rules_version "$rules")" -lt "$(rules_version "$(dirname "$0")/../skills/setup/catchmeup.md")" ]; then
+  echo
+  echo "This project's catch-up rules are older than the plugin's. Tell the owner in one sentence that typing /catchmeup:setup shows what is new and changes nothing without their yes."
+fi
 exit 0

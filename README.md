@@ -16,9 +16,11 @@ Then start a new session.
 
 - `/catchmeup:setup` adds the notes to a project. It shows what it will add and waits for your yes.
   It also asks whether one session should do everything, or plan the work and hand bigger jobs to Sonnet helpers.
+  Run it again after a plugin update to see what is new in the rules. Your settings and your own rules stay.
 - `/catchmeup:now` catches you up. You can also just ask "what should I test?" and answer by number: "1 and 2 work, 3 is wrong because...".
 
-At the start of each session in a set-up project, Claude also gets the status page and the number of changes waiting.
+At the start of each session in a set-up project, Claude also gets the status page and the number of changes waiting,
+and is told if the project's rules are older than the plugin's.
 
 ## What it adds to your project
 
@@ -40,7 +42,8 @@ The other files are yours to keep or delete.
 ## Limits
 
 - Made for Mac and Linux. Windows is untested.
-- It only knows what Claude wrote down. If Claude misses a note, the catch-up misses it too.
+- It relies on what Claude wrote down. If the project uses Git, the catch-up also lists changes that have no note:
+  versions saved since the notes were first saved, and unsaved files. Without Git, a missed note stays missed.
 - Claude Code may still stop to ask your permission, for example before saving a Git version.
 
 ## License

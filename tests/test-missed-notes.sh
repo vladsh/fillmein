@@ -1,0 +1,104 @@
+#!/bin/sh
+# Tests for skills/now/missed-notes.sh, in throwaway Git projects.
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+script=$root/skills/now/missed-notes.sh
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/catchmeup-test.XXXXXX") || exit 1
+trap 'rm -rf "$tmp"' EXIT
+passed=0
+failed=0
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+export GIT_AUTHOR_NAME=T GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=T GIT_COMMITTER_EMAIL=t@example.com
+
+ok() { passed=$((passed + 1)); }
+bad() { failed=$((failed + 1)); echo "FAIL [$shell] $1"; echo "$out" | sed 's/^/    /'; }
+has() { case $out in *"$2"*) ok ;; *) bad "$1: missing '$2'" ;; esac; }
+hasnt() { case $out in *"$2"*) bad "$1: should not contain '$2'" ;; *) ok ;; esac; }
+save() { git -C "$dir" add -A . && git -C "$dir" commit -qm "$1"; }
+run() {
+  out=$("$shell" "$script" "$dir" 2>&1 < /dev/null)
+  code=$?
+  [ "$code" = 0 ] && ok || bad "exit code $code"
+}
+notes() {
+  mkdir -p "$dir/docs" "$dir/.claude/rules"
+  echo '# To check' > "$dir/docs/TO-CHECK.md"
+  echo '# Status' > "$dir/docs/STATUS.md"
+  echo 'Status page: docs/STATUS.md' > "$dir/.claude/rules/catchmeup.md"
+}
+
+for shell in /bin/sh /bin/bash /bin/dash; do
+  [ -x "$shell" ] || continue
+  dir="$tmp/my project"
+  rm -rf "$dir" "$tmp/big"
+
+  mkdir -p "$dir"
+  run
+  has "no git" "Not in Git"
+
+  git -C "$dir" init -q
+  echo a > "$dir/a"; save "Before set up"
+  notes
+  run
+  has "notes never saved" "can't be checked"
+  has "notes never saved" "Unsaved files: none"
+
+  save "Set up"
+  run
+  has "just set up" "no note: none"
+  hasnt "just set up" "Before set up"
+
+  echo old > "$dir/old"; save "Starting point: files from before catch-up notes"
+  echo b > "$dir/b"; echo '## B' >> "$dir/docs/TO-CHECK.md"; save "Noted change"
+  echo x >> "$dir/docs/STATUS.md"; save "Status only"
+  echo r >> "$dir/.claude/rules/catchmeup.md"; save "Rules only"
+  echo h > "$dir/docs/STATUS-HISTORY.md"; echo c > "$dir/c"; save "Checked change"
+  run
+  has "all noted" "no note: none"
+
+  echo d > "$dir/d é"; save "Forgotten change"
+  echo s >> "$dir/docs/STATUS.md"; echo e > "$dir/e"; save "Forgotten with status"
+  run
+  has "missed" "Forgotten change"
+  has "missed" "Forgotten with status"
+  for no in "Noted change" "Status only" "Rules only" "Checked change" "Starting point"; do hasnt "missed" "$no"; done
+
+  code=$(echo "$out" | sed -n 's/ .*Forgotten change$//p')
+  printf '## Late\nVersion: %s\n' "$code" >> "$dir/docs/TO-CHECK.md"
+  run
+  hasnt "cleared by version" "Forgotten change"
+  has "cleared by version" "Forgotten with status"
+  has "cleared by version" "Unsaved files: none"
+
+  echo new > "$dir/new file"
+  run
+  has "unsaved" "new file"
+  hasnt "unsaved" "TO-CHECK"
+
+  cp "$dir/.claude/rules/catchmeup.md" "$tmp/rules"
+  echo 'Status page: ../outside.md' > "$dir/.claude/rules/catchmeup.md"
+  run
+  has "status page outside project" "new file"
+  cp "$tmp/rules" "$dir/.claude/rules/catchmeup.md"
+
+  i=0; while [ $i -lt 25 ]; do echo > "$dir/many$i"; i=$((i + 1)); done
+  run
+  has "long list" "... and 6 more"
+
+  # A project inside a bigger repository: work elsewhere is not reported.
+  dir="$tmp/big/app"
+  mkdir -p "$dir"; git -C "$tmp/big" init -q
+  notes; save "Set up"
+  echo o > "$tmp/big/other"; git -C "$tmp/big" add -A; git -C "$tmp/big" commit -qm "Other project"
+  echo f > "$dir/f"; save "Forgotten in app"
+  echo g > "$dir/g"; echo '## G' >> "$dir/docs/TO-CHECK.md"; save "Noted in app"
+  echo u > "$tmp/big/unsaved-elsewhere"
+  run
+  has "subfolder" "Forgotten in app"
+  hasnt "subfolder" "Other project"
+  hasnt "subfolder" "Noted in app"
+  hasnt "subfolder" "unsaved-elsewhere"
+done
+
+echo "$passed passed, $failed failed"
+[ "$failed" = 0 ]
