@@ -1,12 +1,12 @@
 ---
-description: Catch the project owner up on what changed since they last checked, what to test and in what order, and what needs their decision. Use for "catch me up", "what did I miss", "what changed since I last checked", "what should I test", and when they answer a test list ("1 and 2 work", "3 is wrong, ...").
+description: Catch the project owner up on what changed since they last checked, what to test and in what order, and what needs their decision. Use for "fill me in", "catch me up", "what did I miss", "what changed since I last checked", "what should I test", and when they answer a test list ("1 and 2 work", "3 is wrong, ...").
 ---
 
-# Catch me up
+# Fill me in
 
 Files, in the project folder:
 - `docs/TO-CHECK.md`: one card per change the owner has not checked. A card is a `## ` heading and its lines, outside comments and code blocks.
-- The status page: the path on the `Status page:` line of `.claude/rules/catchmeup.md`.
+- The status page: the path on the `Status page:` line of `.claude/rules/fillmein.md`.
 - `docs/STATUS-HISTORY.md`: checked cards, newest first.
 
 Use short, plain English. If the owner is answering a list you showed, go to "Their answers".
@@ -16,7 +16,7 @@ Read every card and the status page. If `docs/TO-CHECK.md` exists, also look for
 
     sh "${CLAUDE_SKILL_DIR}/missed-notes.sh" "${CLAUDE_PROJECT_DIR}"
 
-**No cards, or no `docs/TO-CHECK.md`:** say so. If the project is not set up, say they can type `/catchmeup:setup`. Offer a one-off summary from Git history. If they accept, head it "Reconstructed from Git history, not from notes", treat nothing in it as tested or checked, and write no files. Still report anything under "Needs you" and "Changed, but no note".
+**No cards, or no `docs/TO-CHECK.md`:** say so. If the project is not set up, say they can type `/fillmein:setup`. Offer a one-off summary from Git history. If they accept, head it "Reconstructed from Git history, not from notes", treat nothing in it as tested or checked, and write no files. Still report anything under "Needs you" and "Changed, but no note".
 
 Check that the cards' claims hold up where that is quick (the file or app under `Where` exists; a test it says ran is really there). If you can't back a claim up, say so next to that item. Don't run the app or the tests unless asked.
 
@@ -50,7 +50,7 @@ Numbers mean the list as you last showed it. If that list is not in this convers
 | It is wrong | Keep the card and add `Owner: <their words> (<date>)`. Put the fix first under Next on the status page, with their words. When a fix is done, update this card and drop that line. |
 | "Seen, nothing to add" | Move to history, as above but with `Seen by owner: <date>`, only the cards that say `Nothing to test`. |
 | Answers a decision | Move it from "Needs you" to "Decisions", with their reason. |
-| Yes to writing missing notes | Add a card for each to `docs/TO-CHECK.md`, in the format in `.claude/rules/catchmeup.md`, from what the change itself shows. Under `Not tested` write "Unknown, this note was written later". For a saved version add `Version: <its code>`, exactly as the check printed it, so it isn't listed again. |
+| Yes to writing missing notes | Add a card for each to `docs/TO-CHECK.md`, in the format in `.claude/rules/fillmein.md`, from what the change itself shows. Under `Not tested` write "Unknown, this note was written later". For a saved version add `Version: <its code>`, exactly as the check printed it, so it isn't listed again. |
 | A change with no note is fine | Add it to the top of `docs/STATUS-HISTORY.md` (create it as above if missing) as a short card with its `Version:` line and `Seen by owner: <date>`. |
 | Nothing about a card | Leave it. |
 

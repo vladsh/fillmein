@@ -8,7 +8,7 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 0
 fi
 
-rules=.claude/rules/catchmeup.md
+rules=.claude/rules/fillmein.md
 cards=docs/TO-CHECK.md
 history=docs/STATUS-HISTORY.md
 status=$(sed -n 's/^Status page:[[:space:]]*//p' "$rules" 2>/dev/null | head -n 1 |

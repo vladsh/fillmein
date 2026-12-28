@@ -3,9 +3,9 @@
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 hook=$root/scripts/session-start.sh
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/catchmeup-test.XXXXXX") || exit 1
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/fillmein-test.XXXXXX") || exit 1
 trap 'rm -rf "$tmp"' EXIT
-current=$(sed -n 's/^Rules version: //p' "$root/skills/setup/catchmeup.md")
+current=$(sed -n 's/^Rules version: //p' "$root/skills/setup/fillmein.md")
 passed=0
 failed=0
 
@@ -19,7 +19,7 @@ new_project() {
   dir="$tmp/my test project"
   rm -rf "$dir"
   mkdir -p "$dir/.claude/rules" "$dir/docs"
-  printf '# Rules\n\nStatus page: docs/STATUS.md\nRules version: %s\n' "$current" > "$dir/.claude/rules/catchmeup.md"
+  printf '# Rules\n\nStatus page: docs/STATUS.md\nRules version: %s\n' "$current" > "$dir/.claude/rules/fillmein.md"
   printf '# Status\n\n## Now\nBuilding the thing.\n' > "$dir/docs/STATUS.md"
   printf '# To check\n' > "$dir/docs/TO-CHECK.md"
 }
@@ -33,7 +33,7 @@ for shell in /bin/sh /bin/bash /bin/dash; do
   [ -x "$shell" ] || continue
 
   new_project
-  rm "$dir/.claude/rules/catchmeup.md"
+  rm "$dir/.claude/rules/fillmein.md"
   run
   [ -z "$out" ] && ok || bad "not set up: should print nothing"
 
@@ -86,7 +86,7 @@ CARDS
   has "no status page" "No status page found at docs/STATUS.md."
 
   new_project
-  printf 'Status page: `status.md`\r\n' > "$dir/.claude/rules/catchmeup.md"
+  printf 'Status page: `status.md`\r\n' > "$dir/.claude/rules/fillmein.md"
   printf '# Old page\r\nKept in the root.\r\n' > "$dir/status.md"
   printf '\357\273\277## One\r\nx\r\n\r\n```\r\n## no\r\n```\r\n## Two\r\n' > "$dir/docs/TO-CHECK.md"
   run
@@ -97,7 +97,7 @@ CARDS
   new_project
   echo "TOPSECRET" > "$tmp/outside.txt"
   for bad_path in "../outside.txt" "$tmp/outside.txt"; do
-    printf 'Status page: %s\n' "$bad_path" > "$dir/.claude/rules/catchmeup.md"
+    printf 'Status page: %s\n' "$bad_path" > "$dir/.claude/rules/fillmein.md"
     run
     hasnt "path outside project" "TOPSECRET"
   done
@@ -105,18 +105,18 @@ CARDS
   # Rules version: a notice only when the project is behind the plugin.
   new_project
   run
-  hasnt "same rules version" "/catchmeup:setup"
+  hasnt "same rules version" "/fillmein:setup"
   for old in '' 'Rules version: 0' 'Rules version: abc' 'Rules version:'; do
-    printf 'Status page: docs/STATUS.md\n%s\n' "$old" > "$dir/.claude/rules/catchmeup.md"
+    printf 'Status page: docs/STATUS.md\n%s\n' "$old" > "$dir/.claude/rules/fillmein.md"
     run
-    has "old rules '$old'" "/catchmeup:setup"
+    has "old rules '$old'" "/fillmein:setup"
   done
-  printf 'Status page: docs/STATUS.md\r\nRules version: %s\r\n' "$current" > "$dir/.claude/rules/catchmeup.md"
+  printf 'Status page: docs/STATUS.md\r\nRules version: %s\r\n' "$current" > "$dir/.claude/rules/fillmein.md"
   run
-  hasnt "same version, windows line endings" "/catchmeup:setup"
-  printf 'Status page: docs/STATUS.md\nRules version: 9999\n' > "$dir/.claude/rules/catchmeup.md"
+  hasnt "same version, windows line endings" "/fillmein:setup"
+  printf 'Status page: docs/STATUS.md\nRules version: 9999\n' > "$dir/.claude/rules/fillmein.md"
   run
-  hasnt "newer rules version" "/catchmeup:setup"
+  hasnt "newer rules version" "/fillmein:setup"
 
   # Long page: cut at a whole line, pointer to the file, under 10,000 characters.
   new_project

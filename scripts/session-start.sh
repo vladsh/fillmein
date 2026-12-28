@@ -3,7 +3,7 @@
 # Everywhere else, prints nothing. Plain sh: works with bash 3.2 and dash.
 
 project=${CLAUDE_PROJECT_DIR:-$PWD}
-rules=$project/.claude/rules/catchmeup.md
+rules=$project/.claude/rules/fillmein.md
 [ -f "$rules" ] || exit 0
 
 status_path() {
@@ -65,7 +65,7 @@ case $status in
   '' | /* | .. | ../* | */.. | */../*) status=docs/STATUS.md ;;
 esac
 
-echo "catchmeup: notes for this project."
+echo "fillmein: notes for this project."
 echo
 
 if [ -f "$project/$status" ]; then
@@ -94,11 +94,11 @@ case $cards in
   *) echo "$cards changes are waiting to be checked (docs/TO-CHECK.md)." ;;
 esac
 [ "$cards" = 0 ] ||
-  echo "Mention this to the owner in one sentence and offer a catch-up (/catchmeup:now). Then do what they asked."
+  echo "Mention this to the owner in one sentence and offer a catch-up (/fillmein:now). Then do what they asked."
 
 # The project has its own copy of the rules, which can fall behind the plugin's.
-if [ "$(rules_version "$rules")" -lt "$(rules_version "$(dirname "$0")/../skills/setup/catchmeup.md")" ]; then
+if [ "$(rules_version "$rules")" -lt "$(rules_version "$(dirname "$0")/../skills/setup/fillmein.md")" ]; then
   echo
-  echo "This project's catch-up rules are older than the plugin's. Tell the owner in one sentence that typing /catchmeup:setup shows what is new and changes nothing without their yes."
+  echo "This project's catch-up rules are older than the plugin's. Tell the owner in one sentence that typing /fillmein:setup shows what is new and changes nothing without their yes."
 fi
 exit 0

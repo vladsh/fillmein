@@ -4,7 +4,7 @@
   "owner": { "name": "Afana Labs" },
   "plugins": [
     {
-      "name": "catchmeup",
+      "name": "fillmein",
       "source": "./",
       "description": "Come back to a project and see what changed, what to test yourself and what needs your decision."
     }

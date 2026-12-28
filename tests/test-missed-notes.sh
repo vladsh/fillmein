@@ -3,7 +3,7 @@
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 script=$root/skills/now/missed-notes.sh
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/catchmeup-test.XXXXXX") || exit 1
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/fillmein-test.XXXXXX") || exit 1
 trap 'rm -rf "$tmp"' EXIT
 passed=0
 failed=0
@@ -24,7 +24,7 @@ notes() {
   mkdir -p "$dir/docs" "$dir/.claude/rules"
   echo '# To check' > "$dir/docs/TO-CHECK.md"
   echo '# Status' > "$dir/docs/STATUS.md"
-  echo 'Status page: docs/STATUS.md' > "$dir/.claude/rules/catchmeup.md"
+  echo 'Status page: docs/STATUS.md' > "$dir/.claude/rules/fillmein.md"
 }
 
 for shell in /bin/sh /bin/bash /bin/dash; do
@@ -51,7 +51,7 @@ for shell in /bin/sh /bin/bash /bin/dash; do
   echo old > "$dir/old"; save "Starting point: files from before catch-up notes"
   echo b > "$dir/b"; echo '## B' >> "$dir/docs/TO-CHECK.md"; save "Noted change"
   echo x >> "$dir/docs/STATUS.md"; save "Status only"
-  echo r >> "$dir/.claude/rules/catchmeup.md"; save "Rules only"
+  echo r >> "$dir/.claude/rules/fillmein.md"; save "Rules only"
   echo h > "$dir/docs/STATUS-HISTORY.md"; echo c > "$dir/c"; save "Checked change"
   run
   has "all noted" "no note: none"
@@ -75,11 +75,11 @@ for shell in /bin/sh /bin/bash /bin/dash; do
   has "unsaved" "new file"
   hasnt "unsaved" "TO-CHECK"
 
-  cp "$dir/.claude/rules/catchmeup.md" "$tmp/rules"
-  echo 'Status page: ../outside.md' > "$dir/.claude/rules/catchmeup.md"
+  cp "$dir/.claude/rules/fillmein.md" "$tmp/rules"
+  echo 'Status page: ../outside.md' > "$dir/.claude/rules/fillmein.md"
   run
   has "status page outside project" "new file"
-  cp "$tmp/rules" "$dir/.claude/rules/catchmeup.md"
+  cp "$tmp/rules" "$dir/.claude/rules/fillmein.md"
 
   i=0; while [ $i -lt 25 ]; do echo > "$dir/many$i"; i=$((i + 1)); done
   run

@@ -17,7 +17,7 @@ Never overwrite a file. Never change an existing `CLAUDE.md`, status page or `.g
 - Note what exists: code or an empty folder, `CLAUDE.md` (root or `.claude/`), `AGENTS.md`, rules files, a status page under any name, `docs/TO-CHECK.md`, `.gitignore`, README, and how to run and test the project.
 - Git: run `git rev-parse --show-toplevel` (is this a repository, or a folder inside a bigger one?), then `git status --porcelain` and `git remote -v`. Remember whether there was any unsaved or staged work before you started.
 
-If `.claude/rules/catchmeup.md` exists, the project is already set up. Skip steps 2 to 7 and go to "Already set up".
+If `.claude/rules/fillmein.md` exists, the project is already set up. Skip steps 2 to 7 and go to "Already set up".
 
 ## 2. Ask only what you can't find out (at most four, in one message)
 1. What is this, and who is it for?
@@ -42,9 +42,9 @@ Fill every `{{...}}` in the templates with real facts. Write "Not known yet" whe
 2. Status page: if one exists, leave it where it is and use its path. Otherwise create `docs/STATUS.md`.
 3. `docs/TO-CHECK.md`: create from the template. If it exists, leave it.
 4. Git, if wanted: `git init` only if the folder is not already in a repository. Add `.gitignore` from the `gitignore` template; if one exists, add only the missing lines the owner said yes to.
-5. Last, `.claude/rules/catchmeup.md` from the `catchmeup.md` template. Set the status page path (relative to the project folder), `How work runs` to `one session` or `planner and helpers`, and Save Git versions to `yes` or `no`: `yes` only if the owner said so and Git works here. Claude Code may ask permission to write inside `.claude`; tell the owner it is safe to allow.
+5. Last, `.claude/rules/fillmein.md` from the `fillmein.md` template. Set the status page path (relative to the project folder), `How work runs` to `one session` or `planner and helpers`, and Save Git versions to `yes` or `no`: `yes` only if the owner said so and Git works here. Claude Code may ask permission to write inside `.claude`; tell the owner it is safe to allow.
 
-If the owner's answer to a clash changes how a rule should work, write that into `.claude/rules/catchmeup.md`.
+If the owner's answer to a clash changes how a rule should work, write that into `.claude/rules/fillmein.md`.
 
 ## 5. First version (only if the owner allowed saving versions)
 - If an existing repository had unsaved or staged work before set up, commit nothing. Say why.
@@ -59,11 +59,11 @@ Only if Git is used and there is no remote: offer a private copy on GitHub. With
 On yes, first check every file and past version that would be uploaded for secrets and huge files; if you find any, stop and say so. Then use `gh repo create <name> --private --source=. --remote=origin --push`. If `gh` is missing or not signed in, give the steps instead. Say which of their files the copy does not include.
 
 ## 7. Finish
-Say in a few lines what was added. Tell them to start a new session so the ground rules load, then work as usual and type `/catchmeup:now` (or ask "what did I miss?") when they come back. If they chose a planner with helpers, add that they pick the main session's model themselves, and that a stronger one, such as Opus, suits the planner.
+Say in a few lines what was added. Tell them to start a new session so the ground rules load, then work as usual and type `/fillmein:now` (or ask "what did I miss?") when they come back. If they chose a planner with helpers, add that they pick the main session's model themselves, and that a stronger one, such as Opus, suits the planner.
 
 ## Already set up
 1. If the status page the rules name or `docs/TO-CHECK.md` is missing, say which and offer to add only that.
-2. Compare the `Rules version:` line in the project's rules with the one in the `catchmeup.md` template. No such line means version 0. If the project's is the same or newer, say the rules are up to date, change nothing more and stop.
+2. Compare the `Rules version:` line in the project's rules with the one in the `fillmein.md` template. No such line means version 0. If the project's is the same or newer, say the rules are up to date, change nothing more and stop.
 3. Read `rules-changes.md` in the templates folder. Take every entry newer than the project's version, oldest first. Work out each edit, but don't make it yet.
 4. Show the owner what is new in plain words, then the exact lines that would change. If the text an entry replaces isn't there word for word, the owner's copy was changed: show both and ask which to keep. If a new rule clashes with one of their own, quote both and ask.
 5. Wait for a yes. A no to one item drops only that item.

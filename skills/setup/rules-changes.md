@@ -1,6 +1,6 @@
 # Changes to the ground rules
 
-Set up uses this to update projects that have an older copy of `catchmeup.md`.
+Set up uses this to update projects that have an older copy of `fillmein.md`.
 For every change to that template: raise its `Rules version:` by one and add an entry here, newest first,
 with what is new in plain words and the exact edit (the old text and the new text).
 
