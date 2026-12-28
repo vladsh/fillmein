@@ -1,7 +1,27 @@
-# fillmein
+# Fill Me In
 
 A Claude Code plugin for people who leave Claude working and come back having forgotten what was built.
-Ask "what did I miss?" and get what changed, what to test yourself and what needs your decision.
+
+Ask "what did I miss?" and it tells you what changed, what you should test yourself, and which decisions are waiting for you.
+
+## Example
+
+```
+What changed
+- Search now finds dates the way you type them.
+- The export button works on the reports page.
+
+Please test
+1. Search for "Nov 4". Only matching rows should remain.
+2. Export a report. The file should open with this month's numbers.
+
+Needs you
+- Should exports include archived items?
+
+Answer by number, for example "1 works, 2 is wrong because...".
+```
+
+You answer in plain words. If something works, its note moves to your history. If it's wrong, Claude puts the fix at the top of the to-do list and keeps the note until you've checked it again.
 
 ## Install
 
@@ -10,41 +30,38 @@ In Claude Code:
     /plugin marketplace add vladsh/fillmein
     /plugin install fillmein@afana-labs
 
-Then start a new session.
+Start a new session and type `/fillmein:setup` in your project. It shows you what it will add and waits for your yes.
 
-## Commands
+## Use
 
-- `/fillmein:setup` adds the notes to a project. It shows what it will add and waits for your yes.
-  It also asks whether one session should do everything, or plan the work and hand bigger jobs to Sonnet helpers.
-  Run it again after a plugin update to see what is new in the rules. Your settings and your own rules stay.
-- `/fillmein:now` catches you up. You can also just ask "what should I test?" and answer by number: "1 and 2 work, 3 is wrong because...".
+After setup, work as usual. Claude writes a short note each time it finishes a step.
 
-At the start of each session in a set-up project, Claude also gets the status page and the number of changes waiting,
-and is told if the project's rules are older than the plugin's.
+When you come back, type `/fillmein:now`, or just ask "what did I miss?" or "what should I test?" New sessions also start with the project's status and the number of changes waiting for you.
+
+After a plugin update, run `/fillmein:setup` again to see if there are new rules. It keeps your settings and any rules you added.
 
 ## What it adds to your project
 
-- `.claude/rules/fillmein.md`: the rules that make Claude write a note after each finished step
-- `docs/TO-CHECK.md`: one note for each change you haven't checked
-- `docs/STATUS.md`: where the project stands (an existing status page is used instead)
-- `docs/STATUS-HISTORY.md`: what you have checked, created the first time it's needed
-- `CLAUDE.md` and `.gitignore`: created if missing; existing ones are only changed with your yes
+- `.claude/rules/fillmein.md`: the rules that make Claude write the notes
+- `docs/TO-CHECK.md`: changes you haven't checked yet
+- `docs/STATUS.md`: where the project stands (if you already have a status page, it uses that)
+- `docs/STATUS-HISTORY.md`: what you have checked, created when it's first needed
+- `CLAUDE.md` and `.gitignore`: created if missing. If you already have them, they only change with your yes.
 
-These are ordinary text files. The plugin itself sends nothing anywhere.
-
-## Remove it
-
-    /plugin uninstall fillmein@afana-labs
-
-Then, in each set-up project, delete `.claude/rules/fillmein.md`. Until you do, Claude keeps following it.
-The other files are yours to keep or delete.
+These are ordinary text files, and the plugin doesn't send them anywhere.
 
 ## Limits
 
+- Works with Claude Code only for now.
+- It relies on the notes Claude writes. If your project uses Git, it also lists changes that have no note. Without Git, it can't tell when a note is missing.
 - Made for Mac and Linux. Windows is untested.
-- It relies on what Claude wrote down. If the project uses Git, the catch-up also lists changes that have no note:
-  versions saved since the notes were first saved, and unsaved files. Without Git, a missed note stays missed.
-- Claude Code may still stop to ask your permission, for example before saving a Git version.
+- Claude Code may still stop to ask your permission for some steps.
+
+## Remove
+
+    /plugin uninstall fillmein@afana-labs
+
+Then delete `.claude/rules/fillmein.md` from each project, because Claude keeps following it until you do. The other files are yours to keep or delete.
 
 ## License
 
