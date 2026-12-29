@@ -38,7 +38,7 @@ Check that the cards' claims hold up where that is quick (the file or app under 
 Fit one screen. Use this layout, with its headings and bold text. The `>` lines make each test look like a card. No emoji or tables.
 
     ## Fill me in: <project name, from the title of `CLAUDE.md` if there is one>
-    **<n> to test · <n> needs you · <n> broken**
+    **<n> to test · <n> needs you · <n> broken · <n> with no note**
 
     ### What changed
     - **<area>:** <what is different now>
@@ -63,7 +63,7 @@ Fit one screen. Use this layout, with its headings and bold text. The `>` lines 
 
 Leave a blank line between cards, so each has its own line down the side. Leave out a section with nothing in it, except "Needs you", which then says "Nothing". Leave out the last line if there are no tests.
 
-**The line at the top:** `to test` counts every card that could be tested now, also those not shown. `needs you` counts the lines under that heading. `broken` counts cards the owner reported wrong that are not fixed. Leave out a part that is 0. If all are 0, write "Nothing needs you right now".
+**The line at the top:** `to test` counts every card that could be tested now, also those not shown. `needs you` counts the lines under that heading. `broken` counts cards the owner reported wrong that are not fixed. `with no note` counts the changes listed under "Changed, but no note", one per line, but not a line saying something couldn't be checked. Leave out a part that is 0. If all are 0, write "Nothing needs you right now".
 
 **What changed:** about 5 to 8 lines, grouped by area. Include work with nothing to test, briefly.
 
@@ -78,6 +78,8 @@ Leave a blank line between cards, so each has its own line down the side. Leave 
 **Can wait:** cards that are not in a copy yet, are about to change (see Now and Next), or were reported wrong and are not fixed. One line each. These are never tests.
 
 **Changed, but no note:** what the check above found, one line each, in plain words, without numbers. Read the change itself (`git show --stat <version>`) if its title isn't clear. Leave out anything a card or `docs/STATUS-HISTORY.md` already covers. Group unsaved files by what they belong to, and say they may be the owner's own work or still in progress. If saved versions can't be checked, say so in one line. Otherwise offer to write the missing notes. If a version only touched another file the project keeps notes in, such as a list of finished work, leave it out and offer to add `Other notes: <path>` (commas between paths) below `Status page:` in `.claude/rules/fillmein.md`, so it isn't listed again. Change that file only on a yes.
+
+**Offers:** if you have more than one, such as writing missing notes and adding `Other notes:`, put them all in one question at the very end, naming each, so a yes covers them all. Don't leave an offer only in the text above.
 
 ## Their answers
 Numbers mean the list as you last showed it. If that list is not in this conversation, or an answer is unclear, ask which items they mean. Change only the cards they spoke about. Never mark a card checked unless the owner said so. "All good" covers only the numbered tests shown, not the rest.
