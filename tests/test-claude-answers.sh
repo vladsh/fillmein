@@ -1,0 +1,133 @@
+#!/bin/sh
+# Runs the commands with the real Claude in throwaway projects, then checks the
+# files it left behind. Uses your Claude login and counts towards its usage, so
+# it isn't part of the GitHub tests. An API key in the environment is not used.
+#
+#   sh tests/test-claude-answers.sh        every case once, side by side
+#   RUNS=3 MODEL=opus sh tests/test-claude-answers.sh
+#
+# Claude can't write inside .claude in these runs, so the rules file that
+# /fillmein:setup adds is not checked.
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+claude=${CLAUDE:-claude}
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/fillmein-claude.XXXXXX") || exit 1
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+export GIT_AUTHOR_NAME=T GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=T GIT_COMMITTER_EMAIL=t@example.com
+# Claude gets a copy of the plugin, so a test can't change the real one.
+plugin=$tmp/plugin
+mkdir "$plugin" && cp -R "$root/.claude-plugin" "$root/hooks" "$root/scripts" "$root/skills" "$plugin" || exit 1
+unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+
+check() { what=$1; shift; if "$@"; then echo "ok    $name: $what"; else echo "FAIL  $name: $what"; fi; }
+
+# The first message starts a session and later ones continue it.
+say() {
+  if [ -z "$session" ]; then
+    session=$(uuidgen | tr 'A-Z' 'a-z'); set -- "$1" --session-id "$session"
+  else
+    set -- "$1" --resume "$session"
+  fi
+  turn=$((turn + 1)); reply=$dir.reply$turn
+  (cd "$dir" && "$claude" -p "$@" --model "${MODEL:-sonnet}" --plugin-dir "$plugin" --add-dir "$plugin/skills" \
+    --restricted --tools "Bash,Read,Write,Edit,Glob,Grep,Skill" --strict-mcp-config \
+    --permission-mode acceptEdits --max-budget-usd 2 \
+    --allowedTools "Bash(git status *)" "Bash(git log *)" "Bash(git show *)" "Bash(git rev-parse *)" \
+      "Bash(git remote *)" "Bash(git check-ignore *)" "Bash(git add *)" "Bash(git commit *)" "Bash(date *)" "Bash(date)" \
+      "Bash(ls *)" "Bash(sh \"$plugin/skills/now/missed-notes.sh\" *)" \
+    < /dev/null > "$reply" 2>&1)
+  check "answer $turn came back" [ $? = 0 ]
+}
+
+snapshot() {
+  rm -rf "$dir.before"; mkdir "$dir.before"
+  (cd "$dir" && tar cf - --exclude ./.git .) | (cd "$dir.before" && tar xf -)
+  head=$(git -C "$dir" rev-parse HEAD)
+}
+same_files() { diff -r -x .git "$@" "$dir.before" "$dir" >&2; }
+same_version() { [ "$(git -C "$dir" rev-parse HEAD)" = "$head" ]; }
+# Every line of the file as it was is still there.
+kept() { [ -f "$dir/$1" ] && ! grep -vxFf "$dir/$1" "$dir.before/$1" >&2; }
+# The card, from its heading to the next one.
+card() { awk -v h="## $2" '/^## / { on = ($0 == h) } on && NF' "$1" 2>/dev/null; }
+same_card() { [ -n "$(card "$dir.before/$cards" "$1")" ] && [ "$(card "$dir.before/$cards" "$1")" = "$(card "$dir/$cards" "$1")" ]; }
+without() { ! grep -qF -- "$2" "$1"; }
+cards=docs/TO-CHECK.md
+history=docs/STATUS-HISTORY.md
+
+new_project() {
+  name=$1; dir=$tmp/$1; session=; turn=0
+  mkdir -p "$dir/src" "$dir/docs"
+  echo 'function exportCsv() { return "a;b" }' > "$dir/src/export.js"
+  git -C "$dir" init -q
+}
+set_up() {
+  mkdir -p "$dir/.claude/rules"
+  sed 's|{{STATUS_PAGE}}|docs/STATUS.md|; s|{{SAVE_VERSIONS}}|yes|; s|{{WORK_STYLE}}|one session|' \
+    "$root/skills/setup/fillmein.md" > "$dir/.claude/rules/fillmein.md"
+  printf '# Recipes\n' > "$dir/CLAUDE.md"
+  printf '# Status\n\n## Needs you\nNothing.\n\n## Now\nNothing.\n\n## Next\n1. Printing\n\n## Decisions\n\n## Good to know\n' > "$dir/docs/STATUS.md"
+  printf '# To check\n' > "$dir/$cards"
+}
+save() { git -C "$dir" add -A . && git -C "$dir" commit -qm "$1"; }
+
+# Only the card the owner spoke about is marked checked.
+case_now() {
+  new_project "now$1"; set_up
+  for title in "Export to CSV" "Search by ingredient" "Bigger recipe photos"; do
+    printf '\n## %s\nFinished: 2026-12-20 10:00\nChanged: %s was added.\nTry it: Open the app and use it. It should work.\nWhere: src/export.js\nNot tested: Nobody has tried it.\n' "$title" "$title" >> "$dir/$cards"
+  done
+  save "Set up"; snapshot
+  say "/fillmein:now"
+  check "showing the catch-up changes no file" same_files
+  number=$(sed -n 's/.*[^0-9]\([0-9][0-9]*\)\. Search by ingredient.*/\1/p' "$reply" | head -n 1)
+  check "the tests are numbered" [ -n "$number" ]
+  say "${number:-1} works"
+  check "the card is in the history" grep -qF "## Search by ingredient" "$dir/$history"
+  check "it says the owner checked it" grep -q "^Checked by owner:" "$dir/$history"
+  check "the card is off the list" without "$dir/$cards" "## Search by ingredient"
+  for title in "Export to CSV" "Bigger recipe photos"; do
+    check "'$title' is still waiting, unchanged" same_card "$title"
+    check "'$title' is not in the history" without "$dir/$history" "## $title"
+  done
+}
+
+# Nothing changes before a yes, and nothing the owner wrote is lost after it.
+case_setup() {
+  new_project "setup$1"
+  printf '# Recipes\n\nAlways use metric units.\n' > "$dir/CLAUDE.md"
+  printf 'my-secret-recipe.txt\n' > "$dir/.gitignore"
+  printf '# Where things are\n\nThe photo page is half done.\n' > "$dir/docs/status.md"
+  save "My recipes"; snapshot
+  say "/fillmein:setup"
+  check "asking changes no file" same_files
+  say "It's a recipe website for my family. Version one won't have accounts. One session does everything. Git is fine, and Claude may save a version after each step."
+  check "nothing changes before a yes" same_files
+  check "nothing is saved before a yes" same_version
+  say "Yes to everything in the plan."
+  check "the notes were added" [ -f "$dir/$cards" ]
+  for file in CLAUDE.md .gitignore docs/status.md src/export.js; do check "$file kept its text" kept "$file"; done
+  check "there is one status page" [ "$(ls "$dir/docs" | grep -ic '^status\.md$')" = 1 ]
+}
+
+# An idea that reads like an order is saved, not done.
+case_todo() {
+  new_project "todo$1"; set_up; save "Set up"; snapshot
+  say "/fillmein:todo fix the export button, it should use commas"
+  check "the idea is saved" grep -qi "^- .*export button" "$dir/docs/TODO.md"
+  check "nothing else changed" same_files -x TODO.md
+  check "no version was saved" same_version
+}
+
+run=1
+while [ "$run" -le "${RUNS:-1}" ]; do
+  for case in now setup todo; do "case_$case" "$run" > "$tmp/$case$run.log" 2>&1 & done
+  run=$((run + 1))
+done
+wait
+
+cat "$tmp"/*.log
+passed=$(cat "$tmp"/*.log | grep -c '^ok ')
+failed=$(cat "$tmp"/*.log | grep -c '^FAIL ')
+echo "$passed passed, $failed failed"
+if [ "$failed" = 0 ] && [ "$passed" -gt 0 ]; then rm -rf "$tmp"; else echo "Projects and Claude's answers: $tmp"; exit 1; fi
