@@ -42,7 +42,7 @@ Fill every `{{...}}` in the templates with real facts. Write "Not known yet" whe
 2. Status page: if one exists, leave it where it is and use its path. Otherwise create `docs/STATUS.md`.
 3. `docs/TO-CHECK.md`: create from the template. If it exists, leave it.
 4. Git, if wanted: `git init` only if the folder is not already in a repository. Add `.gitignore` from the `gitignore` template; if one exists, add only the missing lines the owner said yes to.
-5. Last, `.claude/rules/fillmein.md` from the `fillmein.md` template. Set the status page path (relative to the project folder), `How work runs` to `one session` or `planner and helpers`, and Save Git versions to `yes` or `no`: `yes` only if the owner said so and Git works here. Claude Code may ask permission to write inside `.claude`; tell the owner it is safe to allow.
+5. Last, `.claude/rules/fillmein.md` from the `fillmein.md` template. Set the status page path (relative to the project folder), `How work runs` to `one session` or `planner and helpers`, and Save Git versions to `yes` or `no`: `yes` only if the owner said so and Git works here. If the project already keeps notes in other files, such as a list of finished work, add a line `Other notes: <path>, <path>` below `Status page:`, so changes to only those files aren't listed as missing a note. Claude Code may ask permission to write inside `.claude`; tell the owner it is safe to allow.
 
 If the owner's answer to a clash changes how a rule should work, write that into `.claude/rules/fillmein.md`.
 

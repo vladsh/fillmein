@@ -18,6 +18,14 @@ case $status in
   '' | /* | *\\* | [A-Za-z]:* | .. | ../* | */.. | */../*) status=docs/STATUS.md ;;
 esac
 
+# Other files the project keeps notes in, from "Other notes: <path>, <path>".
+others=$(sed -n 's/^Other notes:[[:space:]]*//p' "$rules" 2>/dev/null | head -n 1 |
+  tr -d '\r`' | tr ',' '\n' | sed 's/^[[:space:]]*//; s/^\.\///; s/[[:space:]]*$//' |
+  while IFS= read -r path; do
+    case $path in ('' | /* | *\\* | [A-Za-z]:* | .. | ../* | */.. | */../*) continue ;; esac
+    printf '%s\n' "$path"
+  done)
+
 # At most 20 lines, then how many were left out.
 short_list() { awk 'NR <= 20 { print } END { if (NR > 20) print "... and " NR - 20 " more" }'; }
 
@@ -29,12 +37,13 @@ else
   # A version that only touches the notes or the rules is not a change to report.
   missed=$(git -c core.quotePath=false log --no-merges --relative --name-only --abbrev=10 \
       --date=short --format='@@%h %ad %s' "$start..HEAD" -- . |
-    LC_ALL=C awk -v cards="$cards" -v hist="$history" -v status="$status" -v rules="$rules" '
+    others=$others LC_ALL=C awk -v cards="$cards" -v hist="$history" -v status="$status" -v rules="$rules" '
+      BEGIN { n = split(ENVIRON["others"], list, "\n"); for (i = 1; i <= n; i++) other[list[i]] = 1 }
       function flush() { if (head != "" && work && !noted) print head }
       /^@@/ { flush(); head = substr($0, 3); work = noted = 0; next }
       $0 == "" { next }
       $0 == cards || $0 == hist { noted = 1; next }
-      $0 == status || $0 == rules { next }
+      $0 == status || $0 == rules || $0 in other { next }
       { work = 1 }
       END { flush() }
     ' |
@@ -52,8 +61,13 @@ else
   fi
 fi
 
-unsaved=$(git -c core.quotePath=false -c status.relativePaths=true status --short -- . \
-  ":(exclude)$cards" ":(exclude)$history" ":(exclude)$status" ":(exclude)$rules")
+set -- ":(exclude)$cards" ":(exclude)$history" ":(exclude)$status" ":(exclude)$rules"
+while IFS= read -r path; do
+  [ -z "$path" ] || set -- "$@" ":(exclude,literal)$path"
+done <<EOF
+$others
+EOF
+unsaved=$(git -c core.quotePath=false -c status.relativePaths=true status --short -- . "$@")
 echo
 if [ -n "$unsaved" ]; then
   echo "Unsaved files:"

@@ -81,6 +81,23 @@ for shell in /bin/sh /bin/bash /bin/dash; do
   has "status page outside project" "new file"
   cp "$tmp/rules" "$dir/.claude/rules/fillmein.md"
 
+  # Note files the project names itself, with a path Git would refuse among them.
+  save "Late notes"
+  echo 1 > "$dir/docs/DONE.md"; echo 1 > "$dir/my log.md"; save "Done list only"
+  echo 2 >> "$dir/docs/DONE.md"; echo 2 > "$dir/f"; save "Forgotten with done list"
+  echo 3 >> "$dir/docs/DONE.md"; echo 3 >> "$dir/my log.md"
+  run
+  has "other notes not named" "Done list only"
+  has "other notes not named" "docs/DONE.md"
+  printf 'Other notes: `docs/DONE.md`, ../outside.md, ./my log.md\r\n' >> "$dir/.claude/rules/fillmein.md"
+  run
+  hasnt "other notes" "Done list only"
+  has "other notes" "Forgotten with done list"
+  hasnt "other notes" "docs/DONE.md"
+  hasnt "other notes" "my log.md"
+  rm "$dir/docs/DONE.md" "$dir/my log.md"; save "Tidy"
+  echo new > "$dir/another file"
+
   i=0; while [ $i -lt 25 ]; do echo > "$dir/many$i"; i=$((i + 1)); done
   run
   has "long list" "... and 6 more"
