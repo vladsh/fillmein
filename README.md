@@ -58,7 +58,7 @@ If you think of something while testing, save it for later:
 
     /fillmein:todo dark mode for reports
 
-Claude adds it to your list and doesn't start on it. Type `/fillmein:todo` on its own to see the list, then `/fillmein:todo do 2` to move an idea to what's next, or `/fillmein:todo drop 3` to remove it.
+Claude adds it to your list and doesn't start on it. Type `/fillmein:todo` on its own to see the list, then `/fillmein:todo do 2` to move an idea to what's next, or `/fillmein:todo drop 3` to remove it. `/fillmein:next` then shows the moved idea with everything else that's next.
 
 After a plugin update, run `/fillmein:setup` again to see if there are new rules. It keeps your settings and any rules you added.
 
