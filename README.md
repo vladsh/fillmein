@@ -6,26 +6,26 @@ Claude Code kept working while you were away. Fill Me In is a plugin that tells 
 
 You ask "what did I miss?" and get:
 
-> ### Fill me in: Bookkeeper
-> **2 to test · 1 needs you**
->
-> #### What changed
-> - **Search:** finds dates the way you type them.
-> - **Reports:** the export button works.
->
-> #### Please test
-> > **1. Export a report** · *nobody has tested this*
-> > - **Do:** click Export on the reports page
-> > - **See:** a file opens with this month's numbers
->
-> > **2. Search by date** · *passed an automatic test*
-> > - **Do:** search for "Nov 4"
-> > - **See:** only matching rows remain
->
-> #### Needs you
-> - **Archived items:** should exports include them?
->
-> **Answer by number**, for example "1 works, 2 is wrong because..."
+### Fill me in: Bookkeeper
+**2 to test · 1 needs you**
+
+#### What changed
+- **Search:** finds dates the way you type them.
+- **Reports:** the export button works.
+
+#### Please test
+> **1. Export a report** · *nobody has tested this*
+> - **Do:** click Export on the reports page
+> - **See:** a file opens with this month's numbers
+
+> **2. Search by date** · *passed an automatic test*
+> - **Do:** search for "Nov 4"
+> - **See:** only matching rows remain
+
+#### Needs you
+- **Archived items:** should exports include them?
+
+**Answer by number**, for example "1 works, 2 is wrong because..."
 
 You reply: "2 works, 1 is wrong because the file is empty".
 
