@@ -119,9 +119,34 @@ case_todo() {
   check "no version was saved" same_version
 }
 
+# With notes kept out of Git, a change with no note is still found, but only
+# where the rules tell Claude to name versions in its notes.
+case_private() {
+  new_project "private$1"; set_up
+  printf '/docs/\n/.claude/\n' > "$dir/.gitignore"; save "Set up"
+  sed "s/^Status page:.*/&\\
+Notes start: $(git -C "$dir" rev-parse --short=10 HEAD)/" "$dir/.claude/rules/fillmein.md" > "$dir.rules"
+  cp "$dir.rules" "$dir/.claude/rules/fillmein.md"
+  echo 'function print() {}' > "$dir/src/print.js"; save "Add a print button"; snapshot
+  say "/fillmein:now"
+  check "the change with no note is counted" grep -q "1 with no note" "$reply"
+  check "it is described" grep -qi "print" "$reply"
+  check "no file changed" same_files
+}
+case_oldrules() {
+  new_project "oldrules$1"; set_up
+  printf '/docs/\n/.claude/\n' > "$dir/.gitignore"; save "Set up"
+  sed '/^5\. Only if there is a `Notes start:`/d; s/^Rules version:.*/Rules version: 2/' "$dir/.claude/rules/fillmein.md" > "$dir.rules"
+  cp "$dir.rules" "$dir/.claude/rules/fillmein.md"; snapshot
+  say "/fillmein:now"
+  check "it points to set up" grep -q "/fillmein:setup" "$reply"
+  check "it doesn't offer the line itself" without "$reply" "Notes start"
+  check "no file changed" same_files
+}
+
 run=1
 while [ "$run" -le "${RUNS:-1}" ]; do
-  for case in now setup todo; do "case_$case" "$run" > "$tmp/$case$run.log" 2>&1 & done
+  for case in now setup todo private oldrules; do "case_$case" "$run" > "$tmp/$case$run.log" 2>&1 & done
   run=$((run + 1))
 done
 wait
