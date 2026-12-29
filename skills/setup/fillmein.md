@@ -3,7 +3,7 @@
 Status page: {{STATUS_PAGE}}
 Save Git versions: {{SAVE_VERSIONS}}
 How work runs: {{WORK_STYLE}}
-Rules version: 2
+Rules version: 3
 
 The owner is not watching every step. These notes are how they find out what happened.
 
@@ -13,6 +13,7 @@ A step is one piece of work with its own result. Before you start the next step,
 2. Then write a chat message with the card's heading and its `Changed`, `Try it` and `Where` lines, before your next tool call for another step. When you finish replying, your last message must have those lines for every step done since the owner last wrote. If that is more than five steps, list only the headings and point to `/fillmein:now`. The same goes if you reply again later, for example when a background task ends.
 3. Update the status page if anything under its sections changed.
 4. Only if `Save Git versions` is yes: save one. Check `git status` before you edit. Leave out any file that already held unsaved work (also one that existed but was never saved) and tell the owner. The notes (`docs/TO-CHECK.md`, `docs/STATUS-HISTORY.md`, `docs/TODO.md`, the status page) are always included. Run `git add <files>`, then `git commit -m "<what changed>" -- <files>`. Never push without a yes.
+5. Only if there is a `Notes start:` line above: the notes are kept out of Git, so each card must name its versions. After saving one, add `Version: <its code>` to the card, with the code from `git rev-parse --short=10 HEAD`. If the card already has that line, add the new code after a comma.
 
 Helpers (subagents) do not write cards or the status page. They report the card's contents and the main session writes them.
 

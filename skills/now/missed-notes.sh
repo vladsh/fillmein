@@ -32,7 +32,22 @@ short_list() { awk 'NR <= 20 { print } END { if (NR > 20) print "... and " NR - 
 
 # Notes begin with the version that first saved the card file.
 start=$(git log --diff-filter=A --format=%H -- "$cards" 2>/dev/null | tail -n 1)
-if [ -z "$start" ]; then
+# Notes kept out of Git begin with the version on the "Notes start:" line.
+given=
+if ! git ls-files --error-unmatch -- "$cards" >/dev/null 2>&1; then
+  given=$(sed -n 's/^Notes start:[[:space:]]*//p' "$rules" 2>/dev/null | head -n 1 |
+    tr -d '\r`' | sed 's/[[:space:]]*$//')
+fi
+if [ -n "$given" ]; then
+  case $given in
+    *[!0-9a-f]*) start= ;;
+    *) start=$(git rev-parse --verify --quiet "$given^{commit}") ;;
+  esac
+  [ -z "$start" ] || git merge-base --is-ancestor "$start" HEAD 2>/dev/null || start=
+fi
+if [ -n "$given" ] && [ -z "$start" ]; then
+  echo "Saved versions: can't be checked, because the version on the \"Notes start:\" line of $rules isn't in this project's history."
+elif [ -z "$start" ]; then
   echo "Saved versions: can't be checked, because $cards has never been saved in Git."
 else
   # A version that only touches the notes or the rules is not a change to report.

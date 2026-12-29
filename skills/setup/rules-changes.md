@@ -4,6 +4,15 @@ Set up uses this to update projects that have an older copy of `fillmein.md`.
 For every change to that template: raise its `Rules version:` by one and add an entry here, newest first,
 with what is new in plain words and the exact edit (the old text and the new text).
 
+## 3
+What is new: `/fillmein:now` can find changes with no note even if the notes are kept out of Git, for example because the repository is public. Each note then names the saved version it belongs to. Nothing changes if your notes are saved in Git.
+Edits:
+- In "After every finished step", add this line directly below step 4:
+
+      5. Only if there is a `Notes start:` line above: the notes are kept out of Git, so each card must name its versions. After saving one, add `Version: <its code>` to the card, with the code from `git rev-parse --short=10 HEAD`. If the card already has that line, add the new code after a comma.
+
+- Only if Git ignores `docs/TO-CHECK.md` (`git check-ignore -q docs/TO-CHECK.md` succeeds) and there is at least one saved version: add the line `Notes start: <code>` directly below the `Status page:` line, with the code from `git rev-parse --short=10 HEAD`. Tell the owner that versions saved before this one are not checked.
+
 ## 2
 What is new: you can save your own ideas with `/fillmein:todo`. Claude leaves them alone until you say so, and saves the list in Git with the other notes if you allow saving versions.
 Edits:

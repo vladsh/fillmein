@@ -107,6 +107,44 @@ for shell in /bin/sh /bin/bash /bin/dash; do
   run
   has "long list" "... and 6 more"
 
+  # Notes kept out of Git: the rules say where to start, and notes name their version.
+  dir="$tmp/private"
+  rm -rf "$dir"; mkdir -p "$dir"; git -C "$dir" init -q
+  printf '/docs/\n/.claude/\n' > "$dir/.gitignore"; save "Before private notes"
+  start=$(git -C "$dir" rev-parse --short=10 HEAD)
+  notes
+  run
+  has "private, no start" "can't be checked"
+  echo "Notes start: $start" >> "$dir/.claude/rules/fillmein.md"
+  run
+  has "private, just set up" "no note: none"
+  echo 1 > "$dir/1"; save "Private in cards"
+  printf '## One\nVersion: %s\n' "$(git -C "$dir" rev-parse --short=10 HEAD)" >> "$dir/docs/TO-CHECK.md"
+  echo 2 > "$dir/2"; save "Private in history"
+  printf '## Two\nVersion: %s\n' "$(git -C "$dir" rev-parse --short=10 HEAD)" > "$dir/docs/STATUS-HISTORY.md"
+  run
+  has "private, all noted" "no note: none"
+  echo 3 > "$dir/3"; save "Private forgotten"
+  run
+  has "private" "Private forgotten"
+  for no in "Private in cards" "Private in history" "Before private notes"; do hasnt "private" "$no"; done
+  has "private" "Unsaved files: none"
+
+  # A start that is not in this branch's history, is not a version, or is an option.
+  aside=$(git -C "$dir" commit-tree -m Aside "HEAD^{tree}")
+  for bad_start in "$aside" 1234567890 HEAD --all ''; do
+    printf 'Status page: docs/STATUS.md\nNotes start: %s\n' "$bad_start" > "$dir/.claude/rules/fillmein.md"
+    run
+    has "bad start '$bad_start'" "can't be checked"
+    hasnt "bad start '$bad_start'" "Private forgotten"
+    hasnt "bad start '$bad_start'" "fatal"
+  done
+
+  # Once the notes are saved in Git, that decides the start.
+  : > "$dir/.gitignore"; save "Notes now saved"
+  run
+  has "notes saved later" "no note: none"
+
   # A project inside a bigger repository: work elsewhere is not reported.
   dir="$tmp/big/app"
   mkdir -p "$dir"; git -C "$tmp/big" init -q
