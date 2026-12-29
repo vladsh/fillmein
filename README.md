@@ -52,6 +52,14 @@ After setup, work as usual. Claude writes a short note each time it finishes a s
 
 When you come back, type `/fillmein:now`, or just ask "what did I miss?" or "what should I test?" New sessions also start with the project's status and the number of changes waiting for you.
 
+To see only what's coming up, type `/fillmein:next`.
+
+If you think of something while testing, save it for later:
+
+    /fillmein:todo dark mode for reports
+
+Claude adds it to your list and doesn't start on it. Type `/fillmein:todo` on its own to see the list, then `/fillmein:todo do 2` to move an idea to what's next, or `/fillmein:todo drop 3` to remove it.
+
 After a plugin update, run `/fillmein:setup` again to see if there are new rules. It keeps your settings and any rules you added.
 
 ## What it adds to your project
@@ -60,6 +68,7 @@ After a plugin update, run `/fillmein:setup` again to see if there are new rules
 - `docs/TO-CHECK.md`: changes you haven't checked yet
 - `docs/STATUS.md`: where the project stands (if you already have a status page, it uses that)
 - `docs/STATUS-HISTORY.md`: what you have checked, created when it's first needed
+- `docs/TODO.md`: your ideas for later, created when you save the first one
 - `CLAUDE.md` and `.gitignore`: created if missing. If you already have them, they only change with your yes.
 
 These are ordinary text files. The plugin doesn't upload them without your yes. If you commit them and push to a public repository, they'll be public too.

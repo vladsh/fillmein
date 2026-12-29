@@ -11,6 +11,7 @@ fi
 rules=.claude/rules/fillmein.md
 cards=docs/TO-CHECK.md
 history=docs/STATUS-HISTORY.md
+ideas=docs/todo.md # In any letter case
 status=$(sed -n 's/^Status page:[[:space:]]*//p' "$rules" 2>/dev/null | head -n 1 |
   tr -d '\r`' | sed 's/^\.\///; s/[[:space:]]*$//')
 # Git refuses to look at a path outside the project.
@@ -37,13 +38,13 @@ else
   # A version that only touches the notes or the rules is not a change to report.
   missed=$(git -c core.quotePath=false log --no-merges --relative --name-only --abbrev=10 \
       --date=short --format='@@%h %ad %s' "$start..HEAD" -- . |
-    others=$others LC_ALL=C awk -v cards="$cards" -v hist="$history" -v status="$status" -v rules="$rules" '
+    others=$others LC_ALL=C awk -v cards="$cards" -v hist="$history" -v status="$status" -v rules="$rules" -v ideas="$ideas" '
       BEGIN { n = split(ENVIRON["others"], list, "\n"); for (i = 1; i <= n; i++) other[list[i]] = 1 }
       function flush() { if (head != "" && work && !noted) print head }
       /^@@/ { flush(); head = substr($0, 3); work = noted = 0; next }
       $0 == "" { next }
       $0 == cards || $0 == hist { noted = 1; next }
-      $0 == status || $0 == rules || $0 in other { next }
+      $0 == status || $0 == rules || tolower($0) == ideas || $0 in other { next }
       { work = 1 }
       END { flush() }
     ' |
@@ -61,7 +62,7 @@ else
   fi
 fi
 
-set -- ":(exclude)$cards" ":(exclude)$history" ":(exclude)$status" ":(exclude)$rules"
+set -- ":(exclude)$cards" ":(exclude)$history" ":(exclude)$status" ":(exclude)$rules" ":(exclude,icase)$ideas"
 while IFS= read -r path; do
   [ -z "$path" ] || set -- "$@" ":(exclude,literal)$path"
 done <<EOF

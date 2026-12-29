@@ -52,16 +52,21 @@ for shell in /bin/sh /bin/bash /bin/dash; do
   echo b > "$dir/b"; echo '## B' >> "$dir/docs/TO-CHECK.md"; save "Noted change"
   echo x >> "$dir/docs/STATUS.md"; save "Status only"
   echo r >> "$dir/.claude/rules/fillmein.md"; save "Rules only"
+  echo "- idea" > "$dir/docs/TODO.md"; save "Ideas only"
   echo h > "$dir/docs/STATUS-HISTORY.md"; echo c > "$dir/c"; save "Checked change"
   run
   has "all noted" "no note: none"
 
   echo d > "$dir/d é"; save "Forgotten change"
   echo s >> "$dir/docs/STATUS.md"; echo e > "$dir/e"; save "Forgotten with status"
+  echo "- idea 2" >> "$dir/docs/TODO.md"; echo t > "$dir/t"; save "Forgotten with ideas"
+  echo "- idea 3" >> "$dir/docs/TODO.md"
   run
   has "missed" "Forgotten change"
   has "missed" "Forgotten with status"
-  for no in "Noted change" "Status only" "Rules only" "Checked change" "Starting point"; do hasnt "missed" "$no"; done
+  has "missed" "Forgotten with ideas"
+  hasnt "unsaved ideas" "TODO"
+  for no in "Noted change" "Status only" "Rules only" "Ideas only" "Checked change" "Starting point"; do hasnt "missed" "$no"; done
 
   code=$(echo "$out" | sed -n 's/ .*Forgotten change$//p')
   printf '## Late\nVersion: %s\n' "$code" >> "$dir/docs/TO-CHECK.md"

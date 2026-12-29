@@ -3,7 +3,7 @@
 Status page: {{STATUS_PAGE}}
 Save Git versions: {{SAVE_VERSIONS}}
 How work runs: {{WORK_STYLE}}
-Rules version: 1
+Rules version: 2
 
 The owner is not watching every step. These notes are how they find out what happened.
 
@@ -12,7 +12,7 @@ A step is one piece of work with its own result. Before you start the next step,
 1. Write or update its card in `docs/TO-CHECK.md`. Do this for every step, also in long unattended runs. Never save cards up for the end.
 2. Then write a chat message with the card's heading and its `Changed`, `Try it` and `Where` lines, before your next tool call for another step. When you finish replying, your last message must have those lines for every step done since the owner last wrote. If that is more than five steps, list only the headings and point to `/fillmein:now`. The same goes if you reply again later, for example when a background task ends.
 3. Update the status page if anything under its sections changed.
-4. Only if `Save Git versions` is yes: save one. Check `git status` before you edit. Leave out any file that already held unsaved work (also one that existed but was never saved) and tell the owner. The notes (`docs/TO-CHECK.md`, `docs/STATUS-HISTORY.md`, the status page) are always included. Run `git add <files>`, then `git commit -m "<what changed>" -- <files>`. Never push without a yes.
+4. Only if `Save Git versions` is yes: save one. Check `git status` before you edit. Leave out any file that already held unsaved work (also one that existed but was never saved) and tell the owner. The notes (`docs/TO-CHECK.md`, `docs/STATUS-HISTORY.md`, `docs/TODO.md`, the status page) are always included. Run `git add <files>`, then `git commit -m "<what changed>" -- <files>`. Never push without a yes.
 
 Helpers (subagents) do not write cards or the status page. They report the card's contents and the main session writes them.
 
@@ -44,6 +44,8 @@ If they say something like "keep going, I'll check tomorrow": write a card after
 
 ## Status page
 Sections: Needs you (decisions, approvals, things only the owner can do), Now, Next, Decisions, Good to know. Keep it under 60 lines and 6,000 characters. Don't list finished work there. List a decision only if the owner made it, with the reason beside it.
+
+Ideas in `docs/TODO.md` are the owner's, for later. Don't work on one, or move it to Next, until they say so.
 
 ## Project
 - Never publish, upload, push or spend money without the owner's yes for that action, unless they have changed this rule here. A step in a list ("5) put it online") is not that yes. First say what would go where, who could see it and under which account, then wait for their answer.

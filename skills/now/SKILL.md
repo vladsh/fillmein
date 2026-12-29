@@ -8,6 +8,7 @@ Files, in the project folder:
 - `docs/TO-CHECK.md`: one card per change the owner has not checked. A card is a `## ` heading and its lines, outside comments and code blocks.
 - The status page: the path on the `Status page:` line of `.claude/rules/fillmein.md`.
 - `docs/STATUS-HISTORY.md`: checked cards, newest first.
+- `docs/TODO.md`, if there is one: the owner's own ideas for later. Only count them.
 
 Use short, plain English. If the owner is answering a list you showed, go to "Their answers".
 
@@ -59,6 +60,8 @@ Fit one screen. Use this layout, with its headings and bold text. The `>` lines 
     ### Changed, but no note
     - **<what it belongs to>:** <what changed>
 
+    *<n> ideas saved for later: `/fillmein:todo`*
+
     **Answer by number**, for example "<an example that fits the numbers shown, such as 1 works, 2 is wrong because...>"
 
 Leave a blank line between cards, so each has its own line down the side. Leave out a section with nothing in it, except "Needs you", which then says "Nothing". Leave out the last line if there are no tests.
@@ -79,10 +82,12 @@ Leave a blank line between cards, so each has its own line down the side. Leave 
 
 **Changed, but no note:** what the check above found, one line each, in plain words, without numbers. Read the change itself (`git show --stat <version>`) if its title isn't clear. Leave out anything a card or `docs/STATUS-HISTORY.md` already covers. Group unsaved files by what they belong to, and say they may be the owner's own work or still in progress. If saved versions can't be checked, say so in one line. Otherwise offer to write the missing notes. If a version only touched another file the project keeps notes in, such as a list of finished work, leave it out and offer to add `Other notes: <path>` (commas between paths) below `Status page:` in `.claude/rules/fillmein.md`, so it isn't listed again. Change that file only on a yes.
 
+**Ideas saved for later:** the list items in `docs/TODO.md` that are not ticked off. Give only the number, not the ideas. Leave out the line if there are none, and write "1 idea" for one. It doesn't count towards the line at the top.
+
 **Offers:** if you have more than one, such as writing missing notes and adding `Other notes:`, put them all in one question at the very end, naming each, so a yes covers them all. Don't leave an offer only in the text above.
 
 ## Their answers
-Numbers mean the list as you last showed it. If that list is not in this conversation, or an answer is unclear, ask which items they mean. Change only the cards they spoke about. Never mark a card checked unless the owner said so. "All good" covers only the numbered tests shown, not the rest.
+Numbers mean the test list as you last showed it, not the lists from `/fillmein:next` or `/fillmein:todo`. If that list is not in this conversation, or an answer is unclear, ask which items they mean. Change only the cards they spoke about. Never mark a card checked unless the owner said so. "All good" covers only the numbered tests shown, not the rest.
 
 | The owner says | Do |
 |---|---|
