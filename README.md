@@ -35,10 +35,11 @@ Git shows what changed in the code. Fill Me In also tracks what you've checked, 
 
 ## Install
 
-In Claude Code:
+At the prompt of a terminal session (Claude Code 2.1.275 or later):
 
-    /plugin marketplace add vladsh/fillmein
-    /plugin install fillmein@afana-labs
+    /plugin install fillmein --marketplace vladsh/claude-plugins
+
+In the desktop app: click + next to the prompt box, then Plugins, Add marketplace with `vladsh/claude-plugins`, then Add plugin.
 
 Then start a new session.
 
@@ -90,7 +91,7 @@ The rules tell Claude to:
 
 ## Remove
 
-    /plugin uninstall fillmein@afana-labs
+    /plugin uninstall fillmein@vladsh
 
 Then delete `.claude/rules/fillmein.md` from each project, because Claude keeps following it until you do. The other files are yours to keep or delete.
 
