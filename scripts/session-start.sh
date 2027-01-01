@@ -100,7 +100,7 @@ case $cards in
   *) echo "$cards changes are waiting to be checked (docs/TO-CHECK.md)." ;;
 esac
 [ "$cards" = 0 ] ||
-  echo "Mention this to the owner in one sentence and offer a catch-up (/fillmein:now). Then do what they asked."
+  echo "Mention this to the owner in one sentence and offer a catch-up (/fillmein:catch-me-up). Then do what they asked."
 
 # The project has its own copy of the rules, which can fall behind the plugin's.
 if [ "$(rules_version "$rules")" -lt "$(rules_version "$(dirname "$0")/../skills/setup/fillmein.md")" ]; then

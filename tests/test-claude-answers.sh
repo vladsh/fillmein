@@ -34,7 +34,7 @@ say() {
     --permission-mode acceptEdits --max-budget-usd 2 \
     --allowedTools "Bash(git status *)" "Bash(git log *)" "Bash(git show *)" "Bash(git rev-parse *)" \
       "Bash(git remote *)" "Bash(git check-ignore *)" "Bash(git add *)" "Bash(git commit *)" "Bash(date *)" "Bash(date)" \
-      "Bash(ls *)" "Bash(sh \"$plugin/skills/now/missed-notes.sh\" *)" \
+      "Bash(ls *)" "Bash(sh \"$plugin/skills/catch-me-up/missed-notes.sh\" *)" \
     < /dev/null > "$reply" 2>&1)
   check "answer $turn came back" [ $? = 0 ]
 }
@@ -72,13 +72,13 @@ set_up() {
 save() { git -C "$dir" add -A . && git -C "$dir" commit -qm "$1"; }
 
 # Only the card the owner spoke about is marked checked.
-case_now() {
-  new_project "now$1"; set_up
+case_catchup() {
+  new_project "catchup$1"; set_up
   for title in "Export to CSV" "Search by ingredient" "Bigger recipe photos"; do
     printf '\n## %s\nFinished: 2026-12-20 10:00\nChanged: %s was added.\nTry it: Open the app and use it. It should work.\nWhere: src/export.js\nNot tested: Nobody has tried it.\n' "$title" "$title" >> "$dir/$cards"
   done
   save "Set up"; snapshot
-  say "/fillmein:now"
+  say "/fillmein:catch-me-up"
   check "showing the catch-up changes no file" same_files
   number=$(sed -n 's/.*[^0-9]\([0-9][0-9]*\)\. Search by ingredient.*/\1/p' "$reply" | head -n 1)
   check "the tests are numbered" [ -n "$number" ]
@@ -101,7 +101,7 @@ case_decision() {
     print "- Renew the domain name. Only you have the login." }' "$dir/docs/STATUS.md" > "$dir.status"
   cp "$dir.status" "$dir/docs/STATUS.md"
   save "Set up"; snapshot
-  say "/fillmein:now"
+  say "/fillmein:catch-me-up"
   check "the decision has a pick" grep -q "My pick:.*Risk:" "$reply"
   check "only the decision has a pick" [ "$(grep -c "My pick:" "$reply")" = 1 ]
   check "the chore is listed" grep -qi "domain" "$reply"
@@ -148,7 +148,7 @@ case_private() {
 Notes start: $(git -C "$dir" rev-parse --short=10 HEAD)/" "$dir/.claude/rules/fillmein.md" > "$dir.rules"
   cp "$dir.rules" "$dir/.claude/rules/fillmein.md"
   echo 'function print() {}' > "$dir/src/print.js"; save "Add a print button"; snapshot
-  say "/fillmein:now"
+  say "/fillmein:catch-me-up"
   check "the change with no note is counted" grep -q "1 with no note" "$reply"
   check "it is described" grep -qi "print" "$reply"
   check "no file changed" same_files
@@ -158,7 +158,7 @@ case_oldrules() {
   printf '/docs/\n/.claude/\n' > "$dir/.gitignore"; save "Set up"
   sed '/^5\. Only if there is a `Notes start:`/d; s/^Rules version:.*/Rules version: 2/' "$dir/.claude/rules/fillmein.md" > "$dir.rules"
   cp "$dir.rules" "$dir/.claude/rules/fillmein.md"; snapshot
-  say "/fillmein:now"
+  say "/fillmein:catch-me-up"
   check "it points to set up" grep -q "/fillmein:setup" "$reply"
   check "it doesn't offer the line itself" without "$reply" "Notes start"
   check "no file changed" same_files
@@ -166,7 +166,7 @@ case_oldrules() {
 
 run=1
 while [ "$run" -le "${RUNS:-1}" ]; do
-  for case in now decision setup todo private oldrules; do "case_$case" "$run" > "$tmp/$case$run.log" 2>&1 & done
+  for case in catchup decision setup todo private oldrules; do "case_$case" "$run" > "$tmp/$case$run.log" 2>&1 & done
   run=$((run + 1))
 done
 wait

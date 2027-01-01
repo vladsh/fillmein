@@ -96,7 +96,7 @@ if ($cards -eq 0) {
 } else {
   if ($cards -eq 1) { Say '1 change is waiting to be checked (docs/TO-CHECK.md).' }
   else { Say "$cards changes are waiting to be checked (docs/TO-CHECK.md)." }
-  Say 'Mention this to the owner in one sentence and offer a catch-up (/fillmein:now). Then do what they asked.'
+  Say 'Mention this to the owner in one sentence and offer a catch-up (/fillmein:catch-me-up). Then do what they asked.'
 }
 
 # The project has its own copy of the rules, which can fall behind the plugin's.

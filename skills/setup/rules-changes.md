@@ -4,8 +4,27 @@ Set up uses this to update projects that have an older copy of `fillmein.md`.
 For every change to that template: raise its `Rules version:` by one and add an entry here, newest first,
 with what is new in plain words and the exact edit (the old text and the new text).
 
+## 4
+What is new: the catch-up command is now `/fillmein:catch-me-up`. The old name, `/fillmein:now`, no longer works. Nothing about how Claude works changes.
+Edits:
+- In step 2 of "After every finished step", replace this:
+
+      point to `/fillmein:now`.
+
+  with this:
+
+      point to `/fillmein:catch-me-up`.
+
+- At the end of the "Card format" section, replace this:
+
+      use the `fillmein:now` skill.
+
+  with this:
+
+      use the `fillmein:catch-me-up` skill.
+
 ## 3
-What is new: `/fillmein:now` can find changes with no note even if the notes are kept out of Git, for example because the repository is public. Each note then names the saved version it belongs to. Nothing changes if your notes are saved in Git.
+What is new: `/fillmein:catch-me-up` can find changes with no note even if the notes are kept out of Git, for example because the repository is public. Each note then names the saved version it belongs to. Nothing changes if your notes are saved in Git.
 Edits:
 - In "After every finished step", add this line directly below step 4:
 

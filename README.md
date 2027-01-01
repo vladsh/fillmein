@@ -43,7 +43,7 @@ In the desktop app: click + next to the prompt box, then Plugins, Add marketplac
 
 Then start a new session.
 
-**Try it now:** type `/fillmein:now` in any project that uses Git. It shows a summary from your Git history and adds no files.
+**Try it now:** type `/fillmein:catch-me-up` in any project that uses Git. It shows a summary from your Git history and adds no files.
 
 **Set it up:** for notes on what to test, type `/fillmein:setup` in your project. It shows you what it will add and waits for your yes.
 
@@ -51,7 +51,7 @@ Then start a new session.
 
 After setup, work as usual. Claude writes a short note each time it finishes a step.
 
-When you come back, type `/fillmein:now`, or just ask "what did I miss?" or "what should I test?" New sessions also start with the project's status and the number of changes waiting for you.
+When you come back, type `/fillmein:catch-me-up`, or just ask "what did I miss?" or "what should I test?" New sessions also start with the project's status and the number of changes waiting for you.
 
 To see only what's coming up, type `/fillmein:next`.
 

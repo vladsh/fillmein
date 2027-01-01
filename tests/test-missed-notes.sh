@@ -1,8 +1,8 @@
 #!/bin/sh
-# Tests for skills/now/missed-notes.sh, in throwaway Git projects.
+# Tests for skills/catch-me-up/missed-notes.sh, in throwaway Git projects.
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-script=$root/skills/now/missed-notes.sh
+script=$root/skills/catch-me-up/missed-notes.sh
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/fillmein-test.XXXXXX") || exit 1
 trap 'rm -rf "$tmp"' EXIT
 passed=0

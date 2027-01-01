@@ -59,7 +59,7 @@ Only if Git is used and there is no remote: offer a private copy on GitHub. With
 On yes, first check every file and past version that would be uploaded for secrets and huge files; if you find any, stop and say so. Then use `gh repo create <name> --private --source=. --remote=origin --push`. If `gh` is missing or not signed in, give the steps instead. Say which of their files the copy does not include.
 
 ## 7. Finish
-Say in a few lines what was added. Tell them to start a new session so the ground rules load, then work as usual and type `/fillmein:now` (or ask "what did I miss?") when they come back. If they chose a planner with helpers, add that they pick the main session's model themselves, and that a stronger one, such as Opus, suits the planner.
+Say in a few lines what was added. Tell them to start a new session so the ground rules load, then work as usual and type `/fillmein:catch-me-up` (or ask "what did I miss?") when they come back. If they chose a planner with helpers, add that they pick the main session's model themselves, and that a stronger one, such as Opus, suits the planner.
 
 ## Already set up
 1. If the status page the rules name or `docs/TO-CHECK.md` is missing, say which and offer to add only that.
