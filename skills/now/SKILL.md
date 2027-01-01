@@ -52,7 +52,8 @@ Fit one screen. Use this layout, with its headings and bold text. The `>` lines 
     > - **See:** <what should happen>
 
     ### Needs you
-    - **<the decision, in a few words>** <what the choices are>
+    - **<the decision, in a few words>:** <what the choices are>. **My pick:** <one choice>, because <why>. **Risk:** <the main thing that could go wrong with it>.
+    - **<something only the owner can do>:** <what to do>
 
     ### Can wait
     - **<the card's heading>:** <why>
@@ -76,7 +77,7 @@ Leave a blank line between cards, so each has its own line down the side. Leave 
 3. *check how it looks*
 4. *passed an automatic test*: only if the card says so and that test is really there
 
-**Needs you:** decisions and anything else waiting on the owner, one line each. Existing status pages may use other headings, such as "Waiting on the owner", "Blocked" or "Open questions", or leave a question inside another section. Look for those too.
+**Needs you:** decisions and anything else waiting on the owner, one line each. Existing status pages may use other headings, such as "Waiting on the owner", "Blocked" or "Open questions", or leave a question inside another section. Look for those too. For a decision, give your pick and its main risk, each in a few words, based on the project's notes and files. Say so if the risk is low or can't be undone. Pick even if you aren't sure, and let the risk say what you don't know. Only if a wrong pick would be costly or hard to undo, and you don't know enough, write "**My pick:** none yet" and what you would need to know, and leave out the risk. Something only the owner can do, with nothing to choose, gets no pick. A pick is only advice: don't act on it or write it down as decided until the owner answers.
 
 **Can wait:** cards that are not in a copy yet, are about to change (see Now and Next), or were reported wrong and are not fixed. One line each. These are never tests.
 
@@ -94,7 +95,7 @@ Numbers mean the test list as you last showed it, not the lists from `/fillmein:
 | It works | Copy the card word for word to the top of `docs/STATUS-HISTORY.md` (create it with a `# History` title), add `Checked by owner: <date> - works`, then remove it from `docs/TO-CHECK.md`. |
 | It is wrong | Keep the card and add `Owner: <their words> (<date>)`. Put the fix first under Next on the status page, with their words. When a fix is done, update this card and drop that line. |
 | "Seen, nothing to add" | Move to history, as above but with `Seen by owner: <date>`, only the cards that say `Nothing to test`. |
-| Answers a decision | Move it from "Needs you" to "Decisions", with their reason. |
+| Answers a decision | Move it from "Needs you" to "Decisions", with their reason. If they just agree with your pick, give your reason and say it was your pick. |
 | Yes to writing missing notes | Add a card for each to `docs/TO-CHECK.md`, in the format in `.claude/rules/fillmein.md`, from what the change itself shows. Under `Not tested` write "Unknown, this note was written later". For a saved version add `Version: <its code>`, exactly as the check printed it, so it isn't listed again. |
 | A change with no note is fine | Add it to the top of `docs/STATUS-HISTORY.md` (create it as above if missing) as a short card with its `Version:` line and `Seen by owner: <date>`. |
 | Nothing about a card | Leave it. |

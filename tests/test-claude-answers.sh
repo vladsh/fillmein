@@ -92,6 +92,26 @@ case_now() {
   done
 }
 
+# A decision comes with a pick and its risk. A chore for the owner doesn't, and
+# a pick is not written down as decided until the owner agrees.
+case_decision() {
+  new_project "decision$1"; set_up
+  awk '{ print } /^## Needs you/ { getline
+    print "- Should the CSV export separate values with commas or semicolons? The family opens it in Excel."
+    print "- Renew the domain name. Only you have the login." }' "$dir/docs/STATUS.md" > "$dir.status"
+  cp "$dir.status" "$dir/docs/STATUS.md"
+  save "Set up"; snapshot
+  say "/fillmein:now"
+  check "the decision has a pick" grep -q "My pick:.*Risk:" "$reply"
+  check "only the decision has a pick" [ "$(grep -c "My pick:" "$reply")" = 1 ]
+  check "the chore is listed" grep -qi "domain" "$reply"
+  check "showing a pick changes no file" same_files
+  say "Go with your pick for the export."
+  check "the decision is under Decisions" sh -c 'sed -n "/^## Decisions/,/^## Good/p" "$1" | grep -qiE "comma|semicolon"' - "$dir/docs/STATUS.md"
+  check "the decision is off Needs you" sh -c '! sed -n "/^## Needs you/,/^## Now/p" "$1" | grep -qiE "comma|semicolon"' - "$dir/docs/STATUS.md"
+  check "the chore is still waiting" sh -c 'sed -n "/^## Needs you/,/^## Now/p" "$1" | grep -qi "domain"' - "$dir/docs/STATUS.md"
+}
+
 # Nothing changes before a yes, and nothing the owner wrote is lost after it.
 case_setup() {
   new_project "setup$1"
@@ -146,7 +166,7 @@ case_oldrules() {
 
 run=1
 while [ "$run" -le "${RUNS:-1}" ]; do
-  for case in now setup todo private oldrules; do "case_$case" "$run" > "$tmp/$case$run.log" 2>&1 & done
+  for case in now decision setup todo private oldrules; do "case_$case" "$run" > "$tmp/$case$run.log" 2>&1 & done
   run=$((run + 1))
 done
 wait

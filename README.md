@@ -23,7 +23,7 @@ You ask "what did I miss?" and get:
 > - **See:** only matching rows remain
 
 #### Needs you
-- **Archived items:** should exports include them?
+- **Archived items:** should exports include them? **My pick:** leave them out, because most reports are about current work. **Risk:** low, you can add them later.
 
 **Answer by number**, for example "1 works, 2 is wrong because..."
 
