@@ -58,6 +58,9 @@ Fit one screen. Use this layout, with its headings and bold text. The `>` lines 
     ### Can wait
     - **<the card's heading>:** <why>
 
+    ### Outdated
+    - **<the card's heading>:** replaced by <what replaced it>
+
     ### Changed, but no note
     - **<what it belongs to>:** <what changed>
 
@@ -67,7 +70,7 @@ Fit one screen. Use this layout, with its headings and bold text. The `>` lines 
 
 Leave a blank line between cards, so each has its own line down the side. Leave out a section with nothing in it, except "Needs you", which then says "Nothing". Leave out the last line if there are no tests.
 
-**The line at the top:** `to test` counts every card that could be tested now, also those not shown. `needs you` counts the lines under that heading. `broken` counts cards the owner reported wrong that are not fixed. `with no note` counts the changes listed under "Changed, but no note", one per line, but not a line saying something couldn't be checked. Leave out a part that is 0. If all are 0, write "Nothing needs you right now".
+**The line at the top:** `to test` counts every card that could be tested now, also those not shown, but not the outdated ones. `needs you` counts the lines under that heading. `broken` counts cards the owner reported wrong that are not fixed. `with no note` counts the changes listed under "Changed, but no note", one per line, but not a line saying something couldn't be checked. Leave out a part that is 0. If all are 0, write "Nothing needs you right now".
 
 **What changed:** about 5 to 8 lines, grouped by area. Include work with nothing to test, briefly.
 
@@ -81,11 +84,13 @@ Leave a blank line between cards, so each has its own line down the side. Leave 
 
 **Can wait:** cards that are not in a copy yet, are about to change (see Now and Next), or were reported wrong and are not fixed. One line each. These are never tests.
 
+**Outdated:** cards whose whole change was replaced or removed by later work, so there is nothing left to test, such as a button that is gone or a release that a newer one replaced. Go only by a later card, the history or the project's files, and name what replaced it. These are never tests. If the change still exists, even in part, it is still a test: when only its steps are old, such as a renamed command, show steps that work now. Two cards about the same area are not a reason, and if you aren't sure, keep the test. A card the owner reported wrong is outdated only if the thing itself is gone. Always list them all by name, and offer to move them to the history as replaced, never checked.
+
 **Changed, but no note:** what the check above found, one line each, in plain words, without numbers. Read the change itself (`git show --stat <version>`) if its title isn't clear. Leave out anything a card or `docs/STATUS-HISTORY.md` already covers. Group unsaved files by what they belong to, and say they may be the owner's own work or still in progress. If saved versions can't be checked, say so in one line. If that is because the notes are kept out of Git (`git check-ignore -q docs/TO-CHECK.md` succeeds), or because the version on the `Notes start:` line is gone, look at the `Rules version:` line in `.claude/rules/fillmein.md`. If it is missing or below 3, add that typing `/fillmein:setup` turns this check on, and don't offer to do it here: older rules don't tell Claude to name versions in its notes. If it is 3 or more, offer to set the `Notes start:` line below `Status page:` to the code from `git rev-parse --short=10 HEAD`, and say that versions saved before that one won't be checked. Otherwise offer to write the missing notes. If a version only touched another file the project keeps notes in, such as a list of finished work, leave it out and offer to add `Other notes: <path>` (commas between paths) below `Status page:` in `.claude/rules/fillmein.md`, so it isn't listed again. Change that file only on a yes.
 
 **Ideas saved for later:** the list items in `docs/TODO.md` that are not ticked off. Give only the number, not the ideas. Leave out the line if there are none, and write "1 idea" for one. It doesn't count towards the line at the top.
 
-**Offers:** if you have more than one, such as writing missing notes and adding `Other notes:`, put them all in one question at the very end, naming each, so a yes covers them all. Don't leave an offer only in the text above.
+**Offers:** if you have more than one, such as writing missing notes and moving outdated cards, put them all in one question at the very end, naming each, so a yes covers them all. Don't leave an offer only in the text above.
 
 ## Their answers
 Numbers mean the test list as you last showed it, not the lists from `/fillmein:next` or `/fillmein:todo`. If that list is not in this conversation, or an answer is unclear, ask which items they mean. Change only the cards they spoke about. Never mark a card checked unless the owner said so. "All good" covers only the numbered tests shown, not the rest.
@@ -95,6 +100,7 @@ Numbers mean the test list as you last showed it, not the lists from `/fillmein:
 | It works | Copy the card word for word to the top of `docs/STATUS-HISTORY.md` (create it with a `# History` title), add `Checked by owner: <date> - works`, then remove it from `docs/TO-CHECK.md`. |
 | It is wrong | Keep the card and add `Owner: <their words> (<date>)`. Put the fix first under Next on the status page, with their words. When a fix is done, update this card and drop that line. |
 | "Seen, nothing to add" | Move to history, as above but with `Seen by owner: <date>`, only the cards that say `Nothing to test`. |
+| Yes to moving outdated cards | Move to history, as above but with `Replaced: <date> - by <what replaced it>, never checked`, only the cards you listed under "Outdated". "All good" is not this yes. |
 | Answers a decision | Move it from "Needs you" to "Decisions", with their reason. If they just agree with your pick, give your reason and say it was your pick. |
 | Yes to writing missing notes | Add a card for each to `docs/TO-CHECK.md`, in the format in `.claude/rules/fillmein.md`, from what the change itself shows. Under `Not tested` write "Unknown, this note was written later". For a saved version add `Version: <its code>`, exactly as the check printed it, so it isn't listed again. |
 | A change with no note is fine | Add it to the top of `docs/STATUS-HISTORY.md` (create it as above if missing) as a short card with its `Version:` line and `Seen by owner: <date>`. |

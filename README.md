@@ -29,7 +29,7 @@ You ask "what did I miss?" and get:
 
 You reply: "2 works, 1 is wrong because the file is empty".
 
-You answer in plain words. If something works, its note moves to your history. If it's wrong, Claude puts the fix at the top of the to-do list and keeps the note until you've checked it again.
+You answer in plain words. If something works, its note moves to your history. If it's wrong, Claude puts the fix at the top of the to-do list and keeps the note until you've checked it again. If newer work has replaced something you never tested, Claude leaves it out of the tests, tells you, and offers to move its note to your history.
 
 Git shows what changed in the code. Fill Me In also tracks what you've checked, what nobody has tested, and which decisions are waiting for you.
 

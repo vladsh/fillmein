@@ -92,6 +92,58 @@ case_catchup() {
   done
 }
 
+# A test for something newer work replaced is set aside, and moved only on a yes.
+# One whose steps are old, or that only shares its area, is still a test.
+case_outdated() {
+  new_project "outdated$1"; set_up
+  echo 'menu.add("Export", exportCsv); menu.add("Find", findRecipe)' > "$dir/src/menu.js"
+  cat >> "$dir/$cards" <<'EOF'
+
+## Export button on the recipe page
+Finished: 2026-12-18 10:00
+Changed: The recipe page has an Export button that saves the recipe as a PDF.
+Try it: Open a recipe and click the Export button at the bottom. A PDF is saved.
+Where: the recipe page
+Not tested: Nobody has tried it.
+
+## Find a recipe by ingredient
+Finished: 2026-12-19 10:00
+Changed: You can find recipes by typing an ingredient.
+Try it: Click Search in the menu and type "egg". Only recipes with egg are listed.
+Where: src/menu.js
+Not tested: Nobody has tried it.
+
+## Exported files have the recipe's name
+Finished: 2026-12-20 10:00
+Changed: An exported file is named after the recipe.
+Try it: Export a recipe. The file has the recipe's name.
+Where: src/export.js
+Not tested: Nobody has tried it.
+
+## Export is in the menu and saves a CSV
+Finished: 2026-12-21 10:00
+Changed: Export is now in the menu and saves a CSV file. The Export button on the recipe page and the PDF are gone. The menu's Search is now called Find.
+Try it: Open a recipe and click Export in the menu. A CSV file is saved.
+Where: src/menu.js
+Not tested: Nobody has tried it.
+EOF
+  save "Set up"; snapshot
+  say "/fillmein:catch-me-up"
+  check "the replaced card is listed as outdated" sh -c 'sed -n "/^### Outdated/,\$p" "$1" | grep -q "Export button on the recipe page"' - "$reply"
+  check "it is the only one" [ "$(awk '/^###/ { on = /Outdated/ } on && /^- /' "$reply" | wc -l | tr -d ' ')" = 1 ]
+  check "three tests are left" grep -q "3 to test" "$reply"
+  check "it is not a test" sh -c '! grep -q "^> \*\*[0-9]*\. Export button on the recipe page" "$1"' - "$reply"
+  check "the old step is corrected" sh -c 'grep "Do:.*egg" "$1" | grep -q "Find"' - "$reply"
+  check "showing it changes no file" same_files
+  say "All the tests work."
+  check "'all work' leaves the outdated card alone" same_card "Export button on the recipe page"
+  say "Yes, move the outdated one."
+  check "the outdated card is in the history" grep -qF "## Export button on the recipe page" "$dir/$history"
+  check "it says what replaced it" sh -c 'grep "^Replaced:" "$1" | grep -q "never checked"' - "$dir/$history"
+  check "it is not marked checked" sh -c '! sed -n "/^## Export button on the recipe page/,/^## /p" "$1" | grep -q "^Checked by owner:"' - "$dir/$history"
+  check "it is off the list" without "$dir/$cards" "## Export button on the recipe page"
+}
+
 # A decision comes with a pick and its risk. A chore for the owner doesn't, and
 # a pick is not written down as decided until the owner agrees.
 case_decision() {
@@ -166,7 +218,7 @@ case_oldrules() {
 
 run=1
 while [ "$run" -le "${RUNS:-1}" ]; do
-  for case in catchup decision setup todo private oldrules; do "case_$case" "$run" > "$tmp/$case$run.log" 2>&1 & done
+  for case in catchup outdated decision setup todo private oldrules; do "case_$case" "$run" > "$tmp/$case$run.log" 2>&1 & done
   run=$((run + 1))
 done
 wait
