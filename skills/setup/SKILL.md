@@ -26,11 +26,11 @@ If `.claude/rules/fillmein.md` exists, the project is already set up. Skip steps
 Ask 1 and 2 in plain text and wait for the answer, then show 3 and 4 together as one card. Without the card tool, ask all of them in one message.
 1. What is this, and who is it for?
 2. What will version one not do?
-3. (card, header `Who works`) How should Claude work here? With a planner, the main session plans and checks, and helpers do the bigger jobs.
-   - `One session (Recommended)`: one Claude does everything. Simple, good for small projects.
-   - `Planner + Sonnet helpers`: good for bigger projects and long runs. Sonnet uses less of your Claude usage than Opus.
-   - `Planner + Opus helpers`: stronger helpers for harder work. Uses more of your Claude usage.
-   - `Planner + same model`: helpers run on whatever model the main session uses.
+3. (card, header `Who works`) The main session uses the model you pick in Claude Code. Who should do the bigger jobs?
+   - `One session (Recommended)`: the main session does everything, on the model you picked. Simple, good for small projects.
+   - `Planner + Sonnet helpers`: the main session plans and checks on the model you picked. Helpers do the bigger jobs on Sonnet, which uses less of your Claude usage than Opus. Good for long runs.
+   - `Planner + Opus helpers`: the same, but helpers always use Opus. Better at harder work, and uses more of your Claude usage.
+   - `Planner + same model`: the same, but helpers use the model you picked, and follow it if you switch.
 4. (card, header `Versions`) Use Git, which saves versions you can go back to, and may Claude save one after each finished step? If the folder is already in Git, including inside a bigger repository, ask only the second half.
    - `Yes, save versions (Recommended)`
    - `No`
