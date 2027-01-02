@@ -12,6 +12,7 @@ The owner may be a beginner. Use short, plain English and explain any word they 
 Never overwrite a file. Never change an existing `CLAUDE.md`, status page or `.gitignore` without a yes for that exact change.
 
 **Cards:** ask the questions marked (card) with the `AskUserQuestion` tool, so the owner can click an answer. Use the labels given here and put the recommended choice first. If you don't have that tool, ask the same questions in plain text. A card that was closed or not answered is not a yes: ask in plain text and wait.
+Before a card that asks for a yes, always write what the owner is agreeing to as a normal message, in full, in the same turn. Reading it yourself doesn't show it to them. Also put it in the `preview` of the yes option, because the card can cover the message.
 
 ## 1. Look first, change nothing
 - If this is the home folder, or a folder holding several separate projects, ask which project and stop.
@@ -42,7 +43,7 @@ List each file as new, changed (show the exact lines) or left alone, and say whe
 - Existing instructions clash with the new ground rules (for example "ask before every commit", or "log finished work in the status page"): quote them and ask which wins.
 - `docs/` is published as a website: the notes would be public. Ask before adding them there.
 
-Then stop and wait. Do not create or change anything until the owner says yes. A no to one item drops only that item.
+Write all of that as a message first. Only then ask for the yes with a card (header `Plan`) whose question names the files that will be added or changed: `Yes, do this` or `Change something`. Each change to an existing file and each clash is a question of its own on the card, never covered by the yes to the plan. Without the card tool, ask in text, then stop and wait. Do not create or change anything until the owner says yes. A no to one item drops only that item.
 
 ## 4. Add
 Fill every `{{...}}` in the templates with real facts. Write "Not known yet" where there are none; never invent a run or test command.
@@ -75,7 +76,7 @@ Say in a few lines what was added. Tell them to start a new session so the groun
 2. Compare the `Rules version:` line in the project's rules with the one in the `fillmein.md` template. No such line means version 0. If the project's is the same or newer, say the rules are up to date and go to item 10.
 3. Read `rules-changes.md` in the templates folder. Take every entry newer than the project's version, oldest first. Work out each edit, but don't make it yet.
 4. Show the owner what is new in plain words, then the exact lines that would change. If the text an entry replaces isn't there word for word, the owner's copy was changed: show both and ask which to keep. If a new rule clashes with one of their own, quote both and ask.
-5. Wait for a yes. A no to one item drops only that item.
+5. Once that message is written, ask with a card (header `New rules`): `Yes, update`, `Choose which` or `No`. Each changed text or clash from item 4 is a question of its own. Without the card tool, ask in text. Wait for a yes. A no to one item drops only that item.
 6. Edit only those lines. Never rebuild the file from the template. The settings at the top and anything added for this project stay as they are.
 7. Set `Rules version:` to the template's number, also if they said no to some items, so they aren't asked again. If they said no to everything, ask before changing even that line.
 8. If `Save Git versions` is yes, and the rules file was already saved in Git with no unsaved changes before you started, commit only that file. Otherwise say it is not saved yet.
