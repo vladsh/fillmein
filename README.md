@@ -45,7 +45,7 @@ Then start a new session.
 
 **Try it now:** type `/fillmein:catch-me-up` in any project that uses Git. It shows a summary from your Git history and adds no files.
 
-**Set it up:** for notes on what to test, type `/fillmein:setup` in your project. It shows you what it will add and waits for your yes.
+**Set it up:** for notes on what to test, type `/fillmein:setup` in your project. You click to choose whether one session does everything or a planner hands work to helpers, and which model the helpers use. Then it shows you what it will add and waits for your yes.
 
 ## Use
 
@@ -61,7 +61,7 @@ If you think of something while testing, save it for later:
 
 Claude adds it to your list and doesn't start on it. Type `/fillmein:todo` on its own to see the list, then `/fillmein:todo do 2` to move an idea to what's next, or `/fillmein:todo drop 3` to remove it. `/fillmein:next` then shows the moved idea with everything else that's next.
 
-After a plugin update, run `/fillmein:setup` again to see if there are new rules. It keeps your settings and any rules you added.
+After a plugin update, run `/fillmein:setup` again to see if there are new rules. You can also run it any time to change who does the work, the helper model or saving versions. It keeps your settings and any rules you added.
 
 ## What it adds to your project
 
@@ -80,7 +80,7 @@ The rules tell Claude to:
 - save a Git commit after each finished step, only if you allow it during setup
 - get your yes before it publishes, uploads, pushes or spends money
 - add one basic test once there is something to run
-- hand bigger jobs to Sonnet helpers, only if you choose that during setup
+- hand bigger jobs to helpers on the model you picked, only if you choose that during setup
 
 ## Limits
 

@@ -11,6 +11,8 @@ Templates: `${CLAUDE_SKILL_DIR}`
 The owner may be a beginner. Use short, plain English and explain any word they might not know.
 Never overwrite a file. Never change an existing `CLAUDE.md`, status page or `.gitignore` without a yes for that exact change.
 
+**Cards:** ask the questions marked (card) with the `AskUserQuestion` tool, so the owner can click an answer. Use the labels given here and put the recommended choice first. If you don't have that tool, ask the same questions in plain text. A card that was closed or not answered is not a yes: ask in plain text and wait.
+
 ## 1. Look first, change nothing
 - If this is the home folder, or a folder holding several separate projects, ask which project and stop.
 - List the root, `docs/` and `.claude/`, including hidden files. Match names whatever their letter case: on a Mac, writing `STATUS.md` destroys an existing `status.md`.
@@ -19,11 +21,18 @@ Never overwrite a file. Never change an existing `CLAUDE.md`, status page or `.g
 
 If `.claude/rules/fillmein.md` exists, the project is already set up. Skip steps 2 to 7 and go to "Already set up".
 
-## 2. Ask only what you can't find out (at most four, in one message)
+## 2. Ask only what you can't find out
+Ask 1 and 2 in plain text and wait for the answer, then show 3 and 4 together as one card. Without the card tool, ask all of them in one message.
 1. What is this, and who is it for?
 2. What will version one not do?
-3. How should Claude work here? **One session does everything** (default: simple, good for small projects), or **a planner with helpers** (the main session plans and checks, and Sonnet helpers do the bigger jobs: good for bigger projects and long runs).
-4. Use Git, which saves versions you can go back to, and may Claude save one after each finished step? (recommended: yes) If the folder is already in Git, including inside a bigger repository, ask only the second half.
+3. (card, header `Who works`) How should Claude work here? With a planner, the main session plans and checks, and helpers do the bigger jobs.
+   - `One session (Recommended)`: one Claude does everything. Simple, good for small projects.
+   - `Planner + Sonnet helpers`: good for bigger projects and long runs. Sonnet uses less of your Claude usage than Opus.
+   - `Planner + Opus helpers`: stronger helpers for harder work. Uses more of your Claude usage.
+   - `Planner + same model`: helpers run on whatever model the main session uses.
+4. (card, header `Versions`) Use Git, which saves versions you can go back to, and may Claude save one after each finished step? If the folder is already in Git, including inside a bigger repository, ask only the second half.
+   - `Yes, save versions (Recommended)`
+   - `No`
 
 Skip any question the files already answer. Don't ask about publishing or spending: the ground rules always require a yes. Say so when you show the plan.
 
@@ -42,7 +51,7 @@ Fill every `{{...}}` in the templates with real facts. Write "Not known yet" whe
 2. Status page: if one exists, leave it where it is and use its path. Otherwise create `docs/STATUS.md`.
 3. `docs/TO-CHECK.md`: create from the template. If it exists, leave it.
 4. Git, if wanted: `git init` only if the folder is not already in a repository. Add `.gitignore` from the `gitignore` template; if one exists, add only the missing lines the owner said yes to.
-5. Last, `.claude/rules/fillmein.md` from the `fillmein.md` template. Set the status page path (relative to the project folder), `How work runs` to `one session` or `planner and helpers`, and Save Git versions to `yes` or `no`: `yes` only if the owner said so and Git works here. If the project already keeps notes in other files, such as a list of finished work, add a line `Other notes: <path>, <path>` below `Status page:`, so changes to only those files aren't listed as missing a note. If Git ignores `docs/TO-CHECK.md` (`git check-ignore -q docs/TO-CHECK.md` succeeds) and there is at least one saved version, add a line `Notes start: <code>` below `Status page:`, with the code from `git rev-parse --short=10 HEAD`, so changes with no note can still be found. Claude Code may ask permission to write inside `.claude`; tell the owner it is safe to allow.
+5. Last, `.claude/rules/fillmein.md` from the `fillmein.md` template. Set the status page path (relative to the project folder), `How work runs` to `one session` or `planner and helpers`, `Helper model` to `sonnet`, `opus`, `same as main session` or another model the owner named (`sonnet` if they chose one session), and Save Git versions to `yes` or `no`: `yes` only if the owner said so and Git works here. If the project already keeps notes in other files, such as a list of finished work, add a line `Other notes: <path>, <path>` below `Status page:`, so changes to only those files aren't listed as missing a note. If Git ignores `docs/TO-CHECK.md` (`git check-ignore -q docs/TO-CHECK.md` succeeds) and there is at least one saved version, add a line `Notes start: <code>` below `Status page:`, with the code from `git rev-parse --short=10 HEAD`, so changes with no note can still be found. Claude Code may ask permission to write inside `.claude`; tell the owner it is safe to allow.
 
 If the owner's answer to a clash changes how a rule should work, write that into `.claude/rules/fillmein.md`.
 
@@ -63,7 +72,7 @@ Say in a few lines what was added. Tell them to start a new session so the groun
 
 ## Already set up
 1. If the status page the rules name or `docs/TO-CHECK.md` is missing, say which and offer to add only that.
-2. Compare the `Rules version:` line in the project's rules with the one in the `fillmein.md` template. No such line means version 0. If the project's is the same or newer, say the rules are up to date, change nothing more and stop.
+2. Compare the `Rules version:` line in the project's rules with the one in the `fillmein.md` template. No such line means version 0. If the project's is the same or newer, say the rules are up to date and go to item 10.
 3. Read `rules-changes.md` in the templates folder. Take every entry newer than the project's version, oldest first. Work out each edit, but don't make it yet.
 4. Show the owner what is new in plain words, then the exact lines that would change. If the text an entry replaces isn't there word for word, the owner's copy was changed: show both and ask which to keep. If a new rule clashes with one of their own, quote both and ask.
 5. Wait for a yes. A no to one item drops only that item.
@@ -71,3 +80,5 @@ Say in a few lines what was added. Tell them to start a new session so the groun
 7. Set `Rules version:` to the template's number, also if they said no to some items, so they aren't asked again. If they said no to everything, ask before changing even that line.
 8. If `Save Git versions` is yes, and the rules file was already saved in Git with no unsaved changes before you started, commit only that file. Otherwise say it is not saved yet.
 9. Say what changed, and that new sessions will use it.
+10. Show the current `How work runs`, `Helper model` and `Save Git versions` settings in one line, then ask with a card (header `Settings`): `Keep these settings (Recommended)` or `Change them`. Without the card tool, say they can ask to change them, and stop.
+11. On `Change them`, show questions 3 and 4 of step 2 as one card, marking the current choices with "(now)" in place of "(Recommended)". Their answer is the yes for these lines: edit only the setting lines that differ. If the rules have no `Helper model:` line because the owner said no to it, leave it out and offer only the choices that work without it. If they turn on saving versions and the folder is not in Git, ask before running `git init`. Then do items 8 and 9.

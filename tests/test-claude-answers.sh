@@ -63,7 +63,7 @@ new_project() {
 }
 set_up() {
   mkdir -p "$dir/.claude/rules"
-  sed 's|{{STATUS_PAGE}}|docs/STATUS.md|; s|{{SAVE_VERSIONS}}|yes|; s|{{WORK_STYLE}}|one session|' \
+  sed 's|{{STATUS_PAGE}}|docs/STATUS.md|; s|{{SAVE_VERSIONS}}|yes|; s|{{WORK_STYLE}}|one session|; s|{{HELPER_MODEL}}|sonnet|' \
     "$root/skills/setup/fillmein.md" > "$dir/.claude/rules/fillmein.md"
   printf '# Recipes\n' > "$dir/CLAUDE.md"
   printf '# Status\n\n## Needs you\nNothing.\n\n## Now\nNothing.\n\n## Next\n1. Printing\n\n## Decisions\n\n## Good to know\n' > "$dir/docs/STATUS.md"

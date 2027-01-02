@@ -3,7 +3,8 @@
 Status page: {{STATUS_PAGE}}
 Save Git versions: {{SAVE_VERSIONS}}
 How work runs: {{WORK_STYLE}}
-Rules version: 4
+Helper model: {{HELPER_MODEL}}
+Rules version: 5
 
 The owner is not watching every step. These notes are how they find out what happened.
 
@@ -20,11 +21,11 @@ Helpers (subagents) do not write cards or the status page. They report the card'
 ## Planner and helpers
 Only if `How work runs` is `planner and helpers`:
 - The main session plans, decides, briefs helpers and checks their work. It does quick fixes, questions and the notes itself.
-- Give each bigger piece of work to a subagent with `model: sonnet`. Name the goal, the files and what done looks like. Ask it to report what changed, how to try it and what was not tested.
+- Give each bigger piece of work to a subagent. Set its `model` to the one on the `Helper model` line, or leave `model` out if that says `same as main session`. Name the goal, the files and what done looks like. Ask it to report what changed, how to try it and what was not tested.
 - Run helpers at the same time only if they don't change the same files.
 - Before you write the card, check the real result (the files, the test output), not only the report.
 
-If the owner asks to switch ("use helpers from now on"), change the `How work runs` line to `planner and helpers` or `one session`.
+If the owner asks to switch ("use helpers from now on"), change the `How work runs` line to `planner and helpers` or `one session`. If they ask for another helper model, change the `Helper model` line.
 
 ## Card format
 Add new cards at the bottom. One card per change the owner would notice, not per file or commit. If a later step changes the same thing, update that card instead of adding another.

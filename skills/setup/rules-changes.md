@@ -4,6 +4,26 @@ Set up uses this to update projects that have an older copy of `fillmein.md`.
 For every change to that template: raise its `Rules version:` by one and add an entry here, newest first,
 with what is new in plain words and the exact edit (the old text and the new text).
 
+## 5
+What is new: you can choose which model the helpers use. It stays Sonnet until you change it, so nothing about how Claude works changes.
+Edits:
+- Add the line `Helper model: sonnet` directly below the `How work runs:` line.
+- In the "Planner and helpers" section, replace this:
+
+      to a subagent with `model: sonnet`. Name
+
+  with this:
+
+      to a subagent. Set its `model` to the one on the `Helper model` line, or leave `model` out if that says `same as main session`. Name
+
+- At the end of the same section, replace this:
+
+      to `planner and helpers` or `one session`.
+
+  with this:
+
+      to `planner and helpers` or `one session`. If they ask for another helper model, change the `Helper model` line.
+
 ## 4
 What is new: the catch-up command is now `/fillmein:catch-me-up`. The old name, `/fillmein:now`, no longer works. Nothing about how Claude works changes.
 Edits:
